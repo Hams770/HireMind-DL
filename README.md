@@ -55,6 +55,13 @@ Code shared by all milestones (the reproducible pipeline) is at the top level.
 
 Source files: [`assignment_4/results/`](assignment_4/results/). Validation-stage results are in [`assignment_2/results/`](assignment_2/results/) (Item 2) and [`assignment_3/item3_evidence/`](assignment_3/item3_evidence/) (Item 3).
 
+## Senior Project II update
+
+The paper's classifier is the fit classifier of the HireMind platform. During Senior Project II its Good Fit
+detection was raised in steps (512 tokens, a knowledge line, evidence selection, and finally DeBERTa-v3-small): on the
+test split, Good Fit recall went from 15.07% to 36.90% and macro-F1 from 37.89% to 45.11%. Summary in
+[`senior2_update/`](senior2_update/); every experiment in [Senior-2/experiments](https://github.com/Hams770/Senior-2/tree/main/experiments).
+
 ## Dataset
 
 - **Name:** [`cnamuangtoun/resume-job-description-fit`](https://huggingface.co/datasets/cnamuangtoun/resume-job-description-fit) on the Hugging Face Hub (public, no account needed).
@@ -159,6 +166,7 @@ configs/experiment.json   frozen protocol, search grids, selected hyperparameter
 splits/                   frozen train/validation/test row IDs and manifest (used by Items 2-4)
 data/README.md            dataset link and limitations (no raw data)
 senior2_512/              Senior Project II extension: retrain M0 with 512-token inputs (Colab notebook)
+senior2_update/           Senior Project II update: how Good Fit detection was raised (knowledge, evidence, DeBERTa)
 requirements.txt          pinned package versions
 ```
 
