@@ -43,8 +43,3 @@ Class weights, ordinal loss, BERT-Mini, longer training, a larger skill vocabula
 logistic regression and SVM, XGBoost, MiniLM), DistilBERT, and the M8 hybrid. Correcting 255 training labels after a
 two-reviewer audit moved the class boundary for BERT-Tiny rather than improving it: the reviewers agreed on only 65.5%
 of 400 pairs, so the Good Fit / Potential Fit boundary is ambiguous even for people.
-
-## Who did what
-
-Knowledge line and the 17 Nov test: Hams. 512-token training and the supervisor's improvement plan (labels, evidence,
-M1–M6, M8, DistilBERT): Mervat. Pre-plan experiments and DeBERTa (M7), with its test run: Rawan.
