@@ -4,6 +4,8 @@
 **Team:** Rawan Khojah (S22107688) · Hams Aljohani (S20106833)
 **Instructor:** Dr. Naila Marir
 
+🔗 **Related repository:** the HireMind platform (Senior Project II), where this model is used and improved: [github.com/Hams770/Senior-2](https://github.com/Hams770/Senior-2) · its experiments: [Senior-2/experiments](https://github.com/Hams770/Senior-2/tree/main/experiments)
+
 HireMind is our Senior project, an AI-assisted recruitment platform. This Deep Learning project studies one
 component it could use: a small model that reads a **CV and a job description** and predicts
 **No Fit / Potential Fit / Good Fit**.
