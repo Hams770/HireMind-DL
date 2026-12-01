@@ -104,6 +104,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(environment=env, models=rows), indent=1))
     print("wrote", out.relative_to(ROOT))
+    print("COST_JSON_BEGIN"); print(out.read_text()); print("COST_JSON_END")
 
 
 if __name__ == "__main__":
