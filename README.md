@@ -178,7 +178,6 @@ requirements.txt          pinned package versions
 ## AI assistance
 
 ChatGPT and Claude were used for code debugging and language editing. All experiments, results and conclusions were produced and verified by the authors.
-For the Senior Project II extension (paper Section 12), Claude was used more extensively: it drafted experiment and integration code, the cost-measurement script, and a first draft of the section text and tables. The authors ran the experiments, checked every number against the saved result files, and revised the text.
 
 ## Links
 
