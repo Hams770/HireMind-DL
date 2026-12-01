@@ -32,7 +32,13 @@ For the reference implementation and original training entry points, use the cor
 For provenance, code/HireMind_A4_Final_Evaluation.ipynb contains the setup and definitions plus the successful resume implementation in the last cell, disabled by default. code/HireMind_A4_Resume.py preserves the historical Colab cell; it depends on the notebook namespace and the private existing freeze and weights. Do not execute it as a standalone script or rerun this cohort for tuning. The held-out table uses saved test predictions; CPU timings were copied from the matched benchmark, not remeasured using test pairs.
 
 ## Oral defense practice
-The speaker notes give a full script for each slide and assign both team members roles totaling about 13 minutes 20 seconds before questions. Time one full rehearsal. Both should be able to answer: Why macro-F1 rather than accuracy? How can a smaller model run slower? Why does M1 seed 44 matter for interpreting M2 errors? Why did the missing H1 gain prevent confirming retention? What does cross-split CV overlap allow you to claim?
+The speaker notes give a full script for each slide and assign both team members roles totaling about 14 minutes 20 seconds before questions (slide 14, the Senior Project II extension, adds one minute). Time one full rehearsal. Both should be able to answer: Why macro-F1 rather than accuracy? How can a smaller model run slower? Why does M1 seed 44 matter for interpreting M2 errors? Why did the missing H1 gain prevent confirming retention? What does cross-split CV overlap allow you to claim?
+
+## Senior Project II extension (Section 12)
+Section 12, slide 14 and the poster's "Findings and limits" panel add the follow-up that raised Good Fit recall. The
+earlier sections and their numbers are unchanged. Check its tables with `python senior2_update/verify_extension.py`;
+details in [../senior2_update](../senior2_update/).
 
 ## AI assistance log
 ChatGPT and Claude were used for code debugging and language editing. All experiments, results and conclusions were produced and verified by the authors.
+For the extension (Section 12), Claude was used more extensively: it drafted experiment and integration code, the cost-measurement script, and a first draft of the section text and tables. The authors ran the experiments, checked every number against the saved result files, and revised the text.

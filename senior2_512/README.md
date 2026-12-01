@@ -25,3 +25,8 @@ python scripts/prepare_data.py && python scripts/evaluate.py --split test --mode
 
 Choosing between 256 and 512 uses validation only; the test split is opened once, after the choice.
 Weights are not stored in this repository; the last notebook cell saves them with the results as `HireMind_M0_L512.zip` on Google Drive.
+
+**Result (validation, 3 seeds):** Good Fit recall rose from 16.96% (256 tokens) to 31.72% (512 tokens), accuracy from
+52.50% to 54.33%. On the test split (seed 42, run once) Good Fit recall was 34.28% against 15.07% for the paper's model.
+The trained weights are in [Senior-2/experiments/02_m0_512_tokens/weights](https://github.com/Hams770/Senior-2/tree/main/experiments/02_m0_512_tokens/weights);
+this step is the first row of the paper's extension (Section 12, [`../senior2_update`](../senior2_update/)).

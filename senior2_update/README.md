@@ -37,6 +37,37 @@ to the variation between seeds.
 From the paper's model to the final model, Good Fit recall on test rose from 15.07% to 36.90% and macro-F1 from 37.89%
 to 45.11%. The knowledge model and DeBERTa are close on test; DeBERTa is more balanced across the three classes.
 
+## Cost (same protocol as the paper's CPU benchmark)
+
+Measured together in one session on a GitHub machine (AMD EPYC 7763, 1 PyTorch thread, batch 1, the paper's 20 fixed
+validation pairs padded to each model's length, 30 warm-up and 200 timed calls). Compare the rows with each other, not
+with the paper's Colab CPU table. Latency is model-only: building the knowledge line and selecting evidence are not timed.
+
+| Model | Parameters | Saved state | CPU median |
+|---|---|---|---|
+| M0, 256 tokens (this paper) | 4.4 M | 17.6 MB | 4.9 ms |
+| M0, 512 tokens | 4.4 M | 17.6 MB | 10.8 ms |
+| BERT-Tiny + knowledge, 512 | 4.4 M | 17.6 MB | 10.8 ms |
+| DeBERTa-v3-small + knowledge + evidence | 141.9 M | 567.6 MB | 1,032.3 ms |
+
+DeBERTa has 32 times the parameters of BERT-Tiny and is about 96 times slower per prediction on one CPU thread. An
+earlier run of the same workflow on another GitHub machine gave 926 ms for DeBERTa, so absolute latency varies by about
+10% between machines; the ratios do not change the conclusion. The platform keeps BERT-Tiny + knowledge as its fallback.
+
+## In the paper
+
+These results are Section 12 of the final paper ([`../assignment_4/HireMind_Final_Report.pdf`](../assignment_4/HireMind_Final_Report.pdf),
+Tables 6 and 7), slide 14 of the presentation and the "Findings and limits" panel of the poster.
+
+```sh
+python senior2_update/verify_extension.py        # recomputes Tables 6-7 from the saved files and checks the paper (numpy only)
+python senior2_update/cost/measure_cost.py       # re-measures the cost table (downloads the four checkpoints, ~10 min on CPU)
+```
+
+Saved evidence: [`results/extension_results.json`](results/extension_results.json) (test confusion matrices, validation
+means, ablations and their source files in Senior-2) and [`results/cost.json`](results/cost.json). The cost workflow is
+[`.github/workflows/senior2_cost.yml`](../.github/workflows/senior2_cost.yml).
+
 ## What did not help
 
 Class weights, ordinal loss, BERT-Mini, longer training, a larger skill vocabulary, ensembles, classical models (TF-IDF
