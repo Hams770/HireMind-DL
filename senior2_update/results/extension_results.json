@@ -1,0 +1,36 @@
+{
+ "note": "Saved evidence for the paper's extension section (Tables 6 and 7). Test confusion matrices: rows are true labels, columns predictions, order No Fit, Potential Fit, Good Fit. Each model was run once on the test split after it was chosen. Validation rows are means over seeds; the per-seed files are in the Senior-2 repository at the commit below.",
+ "senior2_commit": "e4cfbdf3f0ddaa1e23ab073a2942f145e7899c81",
+ "test": {
+  "M0, 256 tokens (this paper)": {"seed": 42, "confusion": [[620, 87, 150], [191, 126, 127], [276, 113, 69]],
+    "source": "assignment_4/results/confusions.json (M0 seed 42); Senior-2 experiments/05_test_17nov_bert_tiny/final_test.md"},
+  "M0, 512 tokens": {"seed": 42, "confusion": [[591, 96, 170], [197, 97, 150], [161, 140, 157]],
+    "source": "Senior-2 experiments/05_test_17nov_bert_tiny/final_test.json"},
+  "BERT-Tiny + knowledge, 512": {"seed": 42, "confusion": [[584, 103, 170], [181, 104, 159], [193, 86, 179]],
+    "source": "Senior-2 experiments/05_test_17nov_bert_tiny/final_test.json"},
+  "DeBERTa-v3-small + knowledge + evidence, D1": {"seed": 46, "confusion": [[498, 158, 201], [132, 181, 131], [144, 145, 169]],
+    "source": "Senior-2 experiments/07_deberta_m7/test_s46/test_result.csv"}
+ },
+ "validation_means": {
+  "columns": ["seeds", "accuracy", "macro_f1", "good_fit_recall", "good_fit_precision"],
+  "M0, 256": [3, 52.50, 40.01, 16.96, 32.78],
+  "M0, 512": [3, 54.33, 45.36, 31.72, 37.18],
+  "+ knowledge": [8, 56.79, 48.61, 36.72, 43.68],
+  "+ evidence": [8, 56.30, 48.69, 41.52, 42.99],
+  "DeBERTa, D1": [8, 57.23, 49.73, 39.45, 48.55],
+  "source": "Senior-2 experiments/RESULTS.md section 1; per-seed files in experiments/02, 04, 06 and 07_deberta_m7/deberta_512_all_runs.csv"
+ },
+ "ablations_validation_means": {
+  "DeBERTa knowledge only, D0 (3 seeds)": {"good_fit_recall": 29.41},
+  "DeBERTa knowledge + evidence, D0 (8 seeds)": {"accuracy": 55.38, "good_fit_recall": 40.62, "good_fit_precision": 42.29},
+  "DeBERTa knowledge + evidence, D1 (8 seeds)": {"accuracy": 57.23, "good_fit_recall": 39.45, "good_fit_precision": 48.55, "good_fit_recall_sd": 14.7},
+  "BERT-Tiny + knowledge, D1 (8 seeds)": {"good_fit_recall": 24.91},
+  "source": "Senior-2 experiments/RESULTS.md section 2 and 07_deberta_m7/deberta_512_all_runs.csv"
+ },
+ "deberta_s46_validation": {"accuracy": 59.12, "good_fit_recall": 59.52,
+   "source": "Senior-2 experiments/07_deberta_m7/test_s46/test_run_config.json"},
+ "label_review": {"pairs_reviewed": 400, "training_labels_changed": 255, "agreement_pct": 65.5, "cohen_kappa": 0.365,
+   "source": "Senior-2 experiments/06_supervisor_plan/A4_review/A4_review_summary.json"},
+ "evidence_kept_pct": {"start_of_text": 33.18, "evidence_selection": 79.53,
+   "source": "Senior-2 experiments/06_supervisor_plan/B4_truncation/B4_REPORT.md (lex_k, knowledge line included)"}
+}

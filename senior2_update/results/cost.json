@@ -1,0 +1,60 @@
+{
+ "environment": {
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "python": "3.12.16",
+  "torch": "2.11.0+cpu",
+  "threads": 1,
+  "batch_size": 1,
+  "protocol": "paper protocol: 20 fixed validation pairs, padded, 30 warm-up + 200 timed calls"
+ },
+ "models": [
+  {
+   "model": "M0, 256 tokens (paper)",
+   "weights_sha256": "6ac7862edea03cba6c9f7854c45f7c7fc470b0c54518ebb8791f571f08997d71",
+   "max_len": 256,
+   "params": 4386307,
+   "state_MB": 17.561,
+   "latency_ms": 4.879966999993712,
+   "q1_ms": 4.865193999997075,
+   "q3_ms": 4.909868000005702,
+   "iqr_ms": 0.044674000008626535,
+   "p95_ms": 4.969833400009094
+  },
+  {
+   "model": "M0, 512 tokens",
+   "weights_sha256": "dcae9c17d21b2b8e3d9f4d687d19980ee8cce45e40f508ff328ee3a4454e0a0f",
+   "max_len": 512,
+   "params": 4386307,
+   "state_MB": 17.561,
+   "latency_ms": 10.798119499995096,
+   "q1_ms": 10.756110250003559,
+   "q3_ms": 10.858755999997527,
+   "iqr_ms": 0.10264574999396814,
+   "p95_ms": 11.030727150009767
+  },
+  {
+   "model": "BERT-Tiny + knowledge, 512",
+   "weights_sha256": "cdd6b38503d708ecb9acd8a4be387893367013675e445b1693c56f9a6ada4d8b",
+   "max_len": 512,
+   "params": 4386307,
+   "state_MB": 17.561,
+   "latency_ms": 10.782331500003295,
+   "q1_ms": 10.737990249999996,
+   "q3_ms": 10.857152250000723,
+   "iqr_ms": 0.11916200000072763,
+   "p95_ms": 11.100943099999938
+  },
+  {
+   "model": "DeBERTa-v3-small + knowledge + evidence, 512",
+   "weights_sha256": "4a3bdaf3696209d8ce82a9ff94e82c1749168f8f5192dacba02150f768c5d512",
+   "max_len": 512,
+   "params": 141897219,
+   "state_MB": 567.631339,
+   "latency_ms": 1032.3303684999985,
+   "q1_ms": 1001.221777749997,
+   "q3_ms": 1040.6826244999863,
+   "iqr_ms": 39.46084674998929,
+   "p95_ms": 1055.6902204500147
+  }
+ ]
+}
