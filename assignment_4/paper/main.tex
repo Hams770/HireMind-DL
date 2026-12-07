@@ -7,11 +7,10 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit,calc}
 % Fill in before submission
-\newcommand{\groupno}{[X]}
 \newcommand{\videolink}{[video link]}
 \title{HireMind: Efficient CV--Job Fit Classification\\through Distillation and Quantization}
 \author{Rawan Khojah (S22107688) \quad Hams Aljohani (S20106833)\\
-Group \groupno{} \quad CS4085 Deep Learning, Effat University\\
+CS4085 Deep Learning, Effat University\\
 Supervisor: Dr Naila Marir, Effat College of Engineering\\
 GitHub: \url{https://github.com/Hams770/HireMind-DL} \quad Video demo: \videolink}
 \hypersetup{pdftitle={HireMind: Efficient CV-Job Fit Classification through Distillation and Quantization},pdfauthor={Rawan Khojah and Hams Aljohani}}
@@ -37,16 +36,16 @@ HireMind is a recruitment platform in which recruiters screen CVs for a job, ver
 \end{itemize}
 
 \section{Related Work}
-\textbf{Compact encoders and distillation.} BERT supplies the encoder architecture \citep{bert}, and pretrained compact students such as BERT-Tiny give small models a practical starting point \citep{turc}. Soft-target distillation transfers class relationships from a larger teacher \citep{hinton}; DistilBERT and TinyBERT compress BERT through distillation, but with pre-training objectives and budgets that differ from our task-specific logit loss \citep{distilbert,tinybert}. Larger efficient encoders such as DeBERTaV3 trade size for accuracy \citep{debertav3}.
+\textbf{Compact encoders and distillation.} BERT supplies the encoder architecture \citep{bert}, and pretrained compact students such as BERT-Tiny give small models a practical starting point \citep{turc}. Soft-target distillation transfers class relationships from a larger teacher \citep{hinton}; DistilBERT and TinyBERT compress BERT through distillation, but with pre-training objectives and budgets that differ from our task-specific logit loss \citep{distilbert,tinybert}. Larger efficient encoders such as DeBERTaV3 trade size for accuracy \citep{debertav3}. \citet{turc} report that pre-training the compact model first and distilling afterwards works better than distilling into a randomly initialized one, which is why our student starts from pretrained BERT-Tiny weights. Most of these results are reported on general benchmarks such as GLUE, with large distillation corpora; how much a single fine-tuned teacher helps a two-layer student on a small three-class task is less clear.
 
-\textbf{Quantization.} Q8BERT studies 8-bit BERT \citep{q8}, and TernaryBERT combines distillation with lower precision \citep{ternary}. Transformer quantization can be sensitive to activation outliers \citep{bondarenko}. These studies motivate measuring quality and actual latency together, rather than inferring speed from storage.
+\textbf{Quantization.} Q8BERT studies 8-bit BERT \citep{q8}, and TernaryBERT combines distillation with lower precision \citep{ternary}. Transformer quantization can be sensitive to activation outliers \citep{bondarenko}. Dynamic quantization stores Linear weights in INT8 and quantizes activations at run time, so its speed depends on whether the hardware and kernels can exploit integer arithmetic. Weight-only quantization of the embedding table saves storage but still dequantizes rows before use. These studies therefore motivate measuring quality and actual latency together on the target CPU, rather than inferring speed from storage.
 
-\textbf{Recruitment.} LLM-agent frameworks automate resume screening with large models \citep{gan}; they provide application context, not a comparable benchmark.
+\textbf{Recruitment.} LLM-agent frameworks automate resume screening with large models that extract, score and summarize CVs \citep{gan}. They show that the task is practical, but they rely on large hosted models and do not report the cost of a small local classifier; they provide application context, not a comparable benchmark.
 
 \textbf{Gap.} Prior compression work reports general NLP benchmarks on large hardware budgets. We test whether distillation and quantization help a 4.4M-parameter model on a three-class CV--job task, measure latency on the target CPU, and report class-level failures that matter for hiring.
 
 \section{Data}
-We use the instructor-approved Hugging Face dataset \texttt{resume-job-description-fit}\footnote{\url{https://huggingface.co/datasets/cnamuangtoun/resume-job-description-fit}, revision \texttt{08978e2}, SHA-256 checked.}. It contains 8,000 English CV--job pairs from 643 CVs and 351 jobs, labelled No Fit, Potential Fit or Good Fit. An audit removed 12 rows from six conflicting pairs, one duplicate row and 73 rows tied to near-duplicate jobs. The remaining 7,914 pairs were split by job group so that no job appears in two partitions (Table~\ref{tab:data}); 474 CVs still recur between training and test, so the claim is generalization to unseen jobs, not unseen candidates. Licence and labelling method are not documented by the source.
+We use the instructor-approved Hugging Face dataset \texttt{resume-job-description-fit}\footnote{\url{https://huggingface.co/datasets/cnamuangtoun/resume-job-description-fit}, revision \texttt{08978e2}, SHA-256 checked.}. It contains 8,000 English CV--job pairs from 643 CVs and 351 jobs, labelled No Fit, Potential Fit or Good Fit. An audit removed 12 rows from six conflicting pairs, one duplicate row and 73 rows tied to near-duplicate jobs. The remaining 7,914 pairs were split by job group so that no job appears in two partitions (Table~\ref{tab:data}); 474 CVs still recur between training and test, so the claim is generalization to unseen jobs, not unseen candidates. Licence and labelling method are not documented by the source. Before cleaning, the 8,000 rows held 7,993 unique pairs: 12 rows formed six pairs with conflicting labels, and near-duplicate detection (cosine similarity $\geq0.95$) found three job pairs and 23 CV pairs; jobs in near-duplicate groups were kept in one partition.
 
 \begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lrrrrrr}\toprule
@@ -58,7 +57,19 @@ Held-out test & 1,759 & 857 & 444 & 458 & 477 & 71\\\bottomrule
 \caption{Dataset statistics of the frozen job-grouped split. Jobs counts job groups after near-duplicate merging. Test data were reserved until model selection was frozen.}\label{tab:data}
 \end{table}
 
-\textbf{Preprocessing.} Each pair is tokenized as \texttt{[CLS] CV [SEP] job [SEP]} with the BERT-Tiny WordPiece tokenizer and truncated longest-first to 256 tokens, with no earlier character cutoff. The median pair is 1,563 tokens and every pair is truncated at 256, so relevant CV evidence can be lost; the extension (Section~\ref{sec:ext}) tests longer inputs. Labels map to 0, 1, 2 in the order above.
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lr}\toprule
+Text length (BERT-Tiny tokens) & Value\\\midrule
+CV, median & 1,043\\
+Job description, median & 422\\
+CV + job pair, median & 1,563\\
+CV + job pair, 90th percentile & 2,467\\
+Pairs longer than 256 tokens & 100\%\\\bottomrule
+\end{tabular}
+\caption{Input lengths before truncation (training data audit). Every pair exceeds the 256-token budget.}\label{tab:tokens}
+\end{table}
+
+\textbf{Preprocessing.} Each pair is tokenized as \texttt{[CLS] CV [SEP] job [SEP]} with the BERT-Tiny WordPiece tokenizer and truncated longest-first to 256 tokens, with no earlier character cutoff. As Table~\ref{tab:tokens} shows, the median pair is 1,563 tokens and every pair is truncated at 256, so the model sees about a sixth of a typical pair and relevant CV evidence can be lost; the extension (Section~\ref{sec:ext}) tests longer inputs. Labels map to 0, 1, 2 in the order above.
 
 \section{Methodology}
 \subsection{Models}
@@ -68,9 +79,9 @@ Held-out test & 1,759 & 857 & 444 & 458 & 477 & 71\\\bottomrule
 \begin{equation}
 L=0.5L_{\mathrm{CE}}+0.5T^2\mathrm{KL}(p_{\mathrm{t}}\Vert p_{\mathrm{s}}),
 \end{equation}
-where $p_{\mathrm{t}}$ and $p_{\mathrm{s}}$ are teacher and student probabilities at temperature $T$. A BERT-base teacher is fine-tuned on the training partition only, selected by validation macro-F1 and frozen; its training logits are cached, and no validation or test labels enter the targets.
+where $p_{\mathrm{t}}$ and $p_{\mathrm{s}}$ are teacher and student probabilities at temperature $T$. A BERT-base teacher is fine-tuned on the training partition only, selected by validation macro-F1 and frozen; its training logits are cached in evaluation mode, and no validation or test labels enter the targets. The teacher reaches 50.46 validation macro-F1. M1 has exactly M0's architecture, so distillation can change only the quality of the student, not its inference cost.
 
-\textbf{M2 (ours).} M1 is converted on CPU without further training (Figure~\ref{fig:arch}): Linear layers use dynamic INT8 quantization and the embedding table uses 8-bit weight-only quantization with per-row floating scales, while LayerNorm stays FP32. Quantization changes how weights are stored, not the parameter count or the dense MAC estimate.
+\textbf{M2 (ours).} M1 is converted on CPU without further training (Figure~\ref{fig:arch}): Linear layers use dynamic INT8 quantization and the embedding table uses 8-bit weight-only quantization with per-row floating scales, while LayerNorm stays FP32. Quantization changes how weights are stored, not the parameter count or the dense MAC estimate (0.134 GMACs per pair). In the Linear layers, weights are stored as INT8 with one scale per tensor and activations are quantized on the fly for each input; the embedding table, which holds most of the parameters, is stored as 8-bit rows with a floating scale and offset per row. The converted model is saved and reloaded before evaluation, so its reported size is the size on disk.
 
 \begin{figure}[t]\centering
 \begin{tikzpicture}[
@@ -95,6 +106,24 @@ where $p_{\mathrm{t}}$ and $p_{\mathrm{s}}$ are teacher and student probabilitie
 \subsection{Training setup}
 M0 and M1 share the pretrained initialization, paired head seed, data order, input length, optimizer and update budget: AdamW with weight decay 0.01, gradient clipping 1.0, linear decay with 10\% warm-up, effective batch 16 and three epochs (939 updates). Validation runs every 100 updates; maximum validation macro-F1 selects the checkpoint. M0 searches learning rates $\{2\times10^{-5},5\times10^{-5},10^{-4},3\times10^{-4}\}$ and M1 searches $\{5\times10^{-5},10^{-4}\}\times T\in\{2,4\}$, four trials each, with seed 42; the selected settings ($10^{-4}$ for M0; $5\times10^{-5}$ and $T=2$ for M1) are repeated with seeds 43 and 44. The teacher searches $\{2\times10^{-5},5\times10^{-5}\}$ with micro-batches of four accumulated to 16. Training used a Tesla T4 GPU with Python 3.13.16, PyTorch 2.11.0, Transformers 4.51.3 and CUDA 13.0.
 
+\textbf{Reproducibility.} The split is saved as a file of row identifiers, and the data loader checks the SHA-256 hash of the raw files and of the split file, so all models see identical partitions; rebuilding the split from the raw data reproduces the same hash. Each run saves its configuration, seed, selected step and metrics as JSON. The repository contains standalone scripts for training, evaluation, quantization and benchmarking, and scripts that rebuild every table in this report from those JSON files and compare them with the numbers printed here; a GitHub workflow runs the checks on each change. Table~\ref{tab:lr} shows the M0 search; Figure~\ref{fig:curves} shows the training curves of the selected settings.
+
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrr}\toprule
+Learning rate & Macro-F1 (\%) & Acc. (\%) & Best update\\\midrule
+$2\times10^{-5}$ & 25.84 & 50.95 & 900\\
+$5\times10^{-5}$ & 41.96 & 53.27 & 939\\
+$\mathbf{10^{-4}}$ & \textbf{46.54} & \textbf{55.59} & 939\\
+$3\times10^{-4}$ & 41.48 & 52.32 & 900\\\bottomrule
+\end{tabular}
+\caption{M0 learning-rate search on validation (seed 42). The selected rate is in bold.}\label{tab:lr}
+\end{table}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.72\textwidth]{figures/training_curves.png}
+\caption{Training curves for seed 42 (validation every 100 updates). Left: training objective and validation cross-entropy; right: validation macro-F1, which chooses the checkpoint. Validation loss flattens after about 400 updates while macro-F1 keeps changing, so checkpoint selection by macro-F1 matters.}\label{fig:curves}
+\end{figure*}
+
 A storage incident removed several checkpoints. Missing student trials were repeated under the same protocol, and the selected teacher was resumed from verified update 600; it reproduces the original cached training logits exactly for all 4,993 inputs (maximum absolute difference 0.0).
 
 \textbf{Cost measurement.} All models are timed on one Intel Xeon CPU (2.00 GHz) with one PyTorch thread, batch size one and length 256, each in a fresh process on the same 20 fixed validation inputs, with 30 warm-ups and 200 timed calls; we report the median and IQR. Timing is model-only (tokenization excluded). Size is the serialized model state in decimal MB, excluding tokenizer and optimizer. Code, configuration and result files are in the GitHub repository.
@@ -117,10 +146,66 @@ M2 & $51.69\pm3.42$ & $36.96\pm8.86$ & $\mathbf{47.60\pm0.61}$ & $32.39\pm5.23$ 
 
 M0, the simplest model, has the best held-out macro-F1. Accuracy rises from M0 to M2 while macro-F1 falls. Because 48.72\% of test pairs are No Fit, a model can gain accuracy by predicting that class more often, so accuracy alone would rank the models the wrong way. On validation, the M1$-$M0 macro-F1 differences for seeds 42, 43 and 44 are $-0.20$, $-0.38$ and $-7.61$ points, so distillation helps in none of the paired runs. The selected teacher reaches 50.46 validation macro-F1 and 56.11\% accuracy, only 3.93 macro-F1 points above M0 seed 42, so a weak teacher is a likely limit.
 
-\textbf{Cost.} Relative to M1, M2's serialized state is 73.38\% smaller (3.76 times). The parameter count and MACs do not change, and the mean per-seed median latency rises from 5.563 to 6.311 ms (+13.46\%) in all three paired runs. Quantization overhead and few opportunities to accelerate a two-layer network are plausible causes; no operator-level profile was run. Distillation adds teacher training (1,718.94 s and 2,788.53 MiB peak GPU memory for the selected teacher) without shrinking the student.
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrrrrr}\toprule
+ & \multicolumn{3}{c}{Macro-F1 (\%)} & \multicolumn{3}{c}{GF recall (\%)}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Seed & M0 & M1 & M2 & M0 & M1 & M2\\\midrule
+42 & 37.89 & 37.37 & 38.00 & 15.07 & 16.38 & 16.38\\
+43 & 33.07 & 30.89 & 31.52 & 25.33 & 19.21 & 20.52\\
+44 & 30.14 & 27.38 & 27.65 & 8.08 & 1.97 & 1.53\\\midrule
+M1$-$M0 & \multicolumn{3}{r}{$-0.52$, $-2.18$, $-2.76$} & & & \\
+M2$-$M1 & \multicolumn{3}{r}{$+0.63$, $+0.63$, $+0.28$} & & & \\\bottomrule
+\end{tabular}
+\caption{Held-out test results per seed and paired macro-F1 changes (points, seeds 42, 43, 44).}\label{tab:seeds}
+\end{table}
+
+Table~\ref{tab:seeds} shows the same pattern in every pairing: distillation lowers test macro-F1 for all three seeds, and quantization changes it by less than one point. The seed matters more than the method: M0's test macro-F1 ranges from 30.14 to 37.89 and its Good Fit recall from 8.08\% to 25.33\%.
+
+\textbf{Cost.} Relative to M1, M2's serialized state is 73.38\% smaller (3.76 times). The parameter count and MACs do not change, and the mean per-seed median latency rises from 5.563 to 6.311 ms (+13.46\%) in all three paired runs. Quantization overhead and few opportunities to accelerate a two-layer network are plausible causes; no operator-level profile was run. Distillation adds teacher training (1,718.94 s and 2,788.53 MiB peak GPU memory for the selected teacher) without shrinking the student. Table~\ref{tab:latency} gives every benchmark run, and Figure~\ref{fig:acclat} places the nine checkpoints on the quality--latency plane.
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}\toprule
+Run & Median & IQR & +Tok. & RSS (MiB)\\\midrule
+M0, seed 42 & 5.391 & 0.392 & 15.68 & 1507.9\\
+M0, seed 43 & 5.582 & 0.389 & 16.25 & 1591.1\\
+M0, seed 44 & 5.532 & 0.435 & 15.79 & 1588.2\\\midrule
+M1, seed 42 & 5.548 & 0.514 & 15.96 & 1589.4\\
+M1, seed 43 & 5.648 & 0.394 & 15.67 & 1588.4\\
+M1, seed 44 & 5.492 & 0.474 & 15.86 & 1589.3\\\midrule
+M2, seed 42 & 6.305 & 0.461 & 16.48 & 1593.5\\
+M2, seed 43 & 6.364 & 0.430 & 16.92 & 1594.1\\
+M2, seed 44 & 6.265 & 0.505 & 16.40 & 1593.5\\\bottomrule
+\end{tabular}
+\caption{CPU benchmark per run (one thread, batch 1, 200 timed calls after warm-up). Times in ms. Median and IQR are model-only; +Tok.\ is the median including tokenization; RSS is the whole Python process after inference.}\label{tab:latency}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/accuracy_latency.png}
+\caption{Validation accuracy against model-only CPU latency (median with Q1--Q3) for the nine checkpoints; labels give the seed. M2 points sit to the right of M1: smaller on disk, but slower.}\label{fig:acclat}
+\end{figure}
+
+Two practical points follow from Table~\ref{tab:latency}. First, tokenization roughly triples the time of a prediction (about 16 ms against 5.5--6.3 ms), so in a deployed screen the encoder is not the main cost. Second, the process memory is about 1.59 GB for every model, dominated by the Python and PyTorch runtime; the 13 MB saved by quantization is under 1\% of it. Storage savings matter when many models are shipped or downloaded, not for the memory of one running service.
 
 \subsection{Error analysis}
 Good Fit is the class the models miss. Across seeds, Good Fit recall on test is 16.38\%, 19.21\% and 1.97\% for M1 and 16.38\%, 20.52\% and 1.53\% for M2. At seed 44, M2 identifies only seven of 458 Good Fit pairs and assigns 419 of them to No Fit (Figure~\ref{fig:errors}), even though its accuracy is close to 48\%. M1 already has 1.97\% Good Fit recall at this seed, so the failure predates quantization. Both authors independently reviewed the same 90 training pairs and examined validation errors; these post-hoc reviews did not change the training labels, and we report no agreement statistic. A weak teacher, sensitivity to initialization and data order, class imbalance, truncation at 256 tokens and uncertain labels are possible causes; they were not isolated experimentally.
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrr}\toprule
+Model & Class & Recall & Precision & F1\\\midrule
+M0 & No Fit & 76.35 & 53.76 & 62.97\\
+ & Potential Fit & 15.54 & 37.12 & 20.49\\
+ & Good Fit & 16.16 & 19.87 & 17.64\\\midrule
+M1 & No Fit & 84.52 & 51.82 & 64.13\\
+ & Potential Fit & 10.89 & 54.15 & 16.70\\
+ & Good Fit & 12.52 & 18.97 & 14.80\\\midrule
+M2 & No Fit & 84.71 & 52.23 & 64.46\\
+ & Potential Fit & 11.86 & 56.06 & 17.69\\
+ & Good Fit & 12.81 & 19.08 & 15.02\\\bottomrule
+\end{tabular}
+\caption{Per-class held-out test results (\%, mean over seeds 42--44).}\label{tab:perclass}
+\end{table}
+
+Table~\ref{tab:perclass} explains why accuracy and macro-F1 disagree. The students predict No Fit more often than M0: No Fit recall rises from 76.35\% to about 84.5\%, while Potential and Good Fit recall both fall. Potential Fit precision rises to over 54\%, so when the students do predict that class they are usually right, but they predict it rarely. Good Fit precision stays below 20\% for every model: even the pairs predicted as Good Fit are mostly not Good Fit. For a screening tool this is the costly direction of error, because a suitable candidate labelled No Fit may never be read by a recruiter.
 
 \begin{figure}[t]\centering
 \includegraphics[width=\linewidth]{figures/test_errors.png}
@@ -150,17 +235,32 @@ M1, $T=1$ & none & 37.62 & 17.559\\\bottomrule
 The temperature ablation helps seed 42 but not seeds 43 or 44; the small mean difference does not establish a reliable advantage, and the selected $T=2$ model was not replaced after seeing it.
 
 \subsection{Hypotheses}
-\textbf{H1 is not supported.} Mean test M1$-$M0 macro-F1 is $-1.82$ points against a required gain of at least one. \textbf{H2 is partly supported.} The M2/M1 size ratio is 0.266 for every seed, below the 0.40 ceiling, and mean M2$-$M1 macro-F1 is $+0.51$, within the one-point loss limit. The gain-retention criterion cannot be judged because M1 has no positive gain over M0. These paired comparisons are descriptive.
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{3pt}\begin{tabular}{llrrl}\toprule
+ & Criterion & Need & Got & Result\\\midrule
+H1 & M1$-$M0 macro-F1 & $\geq+1$ & $-1.82$ & not met\\
+H2 & M2/M1 size, all seeds & $\leq0.40$ & 0.266 & met\\
+H2 & M2$-$M1 macro-F1 & $\geq-1$ & $+0.51$ & met\\
+H2 & M1 gain retained & gain $>0$ & none & untestable\\\bottomrule
+\end{tabular}
+\caption{Hypothesis criteria, fixed before the test split was used, and their outcomes (mean over seeds).}\label{tab:hyp}
+\end{table}
+
+\textbf{H1 is not supported.} Mean test M1$-$M0 macro-F1 is $-1.82$ points against a required gain of at least one. \textbf{H2 is partly supported.} The M2/M1 size ratio is 0.266 for every seed, below the 0.40 ceiling, and mean M2$-$M1 macro-F1 is $+0.51$, within the one-point loss limit. The gain-retention criterion cannot be judged because M1 has no positive gain over M0. These paired comparisons are descriptive (Table~\ref{tab:hyp}); with three seeds we make no claim of statistical significance.
 
 \subsection{Discussion}
 The tiny model fits the storage budget, but neither compression step improves recognition of suitable candidates. TinyBERT and DistilBERT show that distillation can transfer useful representations \citep{tinybert,distilbert}; our student, trained on task logits from one fine-tuned teacher, shows no mean test gain, and different datasets and budgets preclude a direct score comparison. Our size reduction is consistent with Q8BERT \citep{q8}, while the latency result shows that a deployment claim requires testing the target CPU.
+
+Two features of the task may explain why distillation did not help. The teacher itself is weak (50.46 validation macro-F1), so its soft targets carry limited extra information beyond the hard labels; and it sees the same truncated 256-token input as the student, so it cannot pass on evidence that neither model reads. The large seed-to-seed spread (validation macro-F1 SD 9.05 for M1) also means that three seeds can detect only large effects. Quantization, in contrast, behaved as expected in quality: the 8-bit model's predictions match its FP32 source on 96.6--98.7\% of validation pairs, so it is a safe way to reduce storage once a good FP32 model exists.
+
+\textbf{Responsible use.} CV screening affects people's access to work. The model reads only CV and job text, is not checked for fairness across groups, and has low Good Fit recall, so it must not reject candidates on its own. In the HireMind platform its output is shown as advice next to the evidence, and a recruiter makes every decision.
 
 \subsection{Extension: raising Good Fit recall}\label{sec:ext}
 This follow-up was carried out during Senior Project II, after the study above was complete, and does not change any earlier result. When M0 (seed 42) was integrated into the HireMind platform, its held-out Good Fit recall of 15.07\% was judged too low for its role: a suitable candidate the model misses may not reach a recruiter. The follow-up asks \emph{which changes raise Good Fit recall without lowering the other classes?}
 
 \textbf{Protocol.} The data, frozen partitions and metrics are unchanged. Every choice uses validation means over seeds. A configuration is accepted only if its mean beats the previous accepted one on accuracy and Good Fit recall, with no drop larger than two points in macro-F1, Good Fit precision or Potential Fit recall. Each finished model was run once on the test split, after the choice.
 
-\textbf{Steps.} (1) \emph{Longer input:} 512 instead of 256 tokens. (2) \emph{Knowledge line:} a rule-based skill matcher reads the full CV and job before truncation and writes one line listing the job's required skills found and missing in the CV; the line is placed before the job text. (3) \emph{Evidence selection:} instead of the start of each text, the input keeps the job sentences with requirements and the CV sentences with matching evidence; the share of relevant CV evidence that survives truncation rises from 33\% to 80\%. (4) \emph{Larger encoder:} DeBERTa-v3-small \citep{debertav3} with steps 2--3, trained on reviewed labels (D1). For D1, two reviewers re-labelled 400 training pairs and 255 training labels were corrected; the reviewers agreed on only 65.5\% of pairs (Cohen's $\kappa=0.365$). Validation and test labels were never changed.
+\textbf{Steps.} (1) \emph{Longer input:} 512 instead of 256 tokens. (2) \emph{Knowledge line:} a rule-based skill matcher reads the full CV and job before truncation and writes one line listing the job's required skills found and missing in the CV; the line is placed before the job text. It has the form ``Skills check: $N$ of $M$ required skills found; found: \ldots; missing: \ldots; experience $X$ years, job asks $Y$.'' (3) \emph{Evidence selection:} instead of the start of each text, the input keeps the job sentences with requirements and the CV sentences with matching evidence; the share of relevant CV evidence that survives truncation rises from 33\% to 80\%. (4) \emph{Larger encoder:} DeBERTa-v3-small \citep{debertav3} with steps 2--3, trained on reviewed labels (D1). For D1, two reviewers re-labelled 400 training pairs and 255 training labels were corrected; the reviewers agreed on only 65.5\% of pairs (Cohen's $\kappa=0.365$). Validation and test labels were never changed.
 
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lrrrrr}\toprule
@@ -197,7 +297,7 @@ Table~\ref{tab:extval} shows the validation path. The longer input almost double
 \textbf{Next steps.} A new evaluation cohort with new candidates; quantizing the improved BERT-Tiny + knowledge model and profiling its CPU latency; more stable training across seeds; a second label review that includes the validation split; and a comparison of the advisory model with recruiter decisions.
 
 \section*{Individual Contributions}
-\textbf{Hams Aljohani:} audited and cleaned the dataset, built the job-grouped split, trained the M0 baseline (learning-rate search, three seeds) and measured its CPU cost, set up the repository, and ran the 512-token and knowledge-line experiments and the extension cost measurement.\\
+\textbf{Hams Aljohani:} audited the source data and found the conflicting labels, the exact duplicate and the near-duplicate jobs; designed the cleaning rules and the job-grouped train/validation/test split, with checksum-verified loading so every run uses the same partitions; analysed input lengths and showed that every pair is truncated at 256 tokens; implemented and trained the M0 baseline, including the learning-rate search, the overfit-one-batch sanity check and the three seeds, and measured its CPU cost; built the GitHub repository with standalone scripts for training, evaluation, quantization and benchmarking, the scripts that rebuild and verify every table, and the reproducibility workflow; led the extension, running the 512-token and knowledge-line experiments, integrating the model into the HireMind platform with a fallback when it is unavailable, and measuring the extension cost on CI; and built the poster.\\
 \textbf{Rawan Khojah:} fine-tuned and recovered the BERT-base teacher, trained the distilled M1 students, built and benchmarked the quantized M2 variants, ran the frozen held-out evaluation, and trained and tested the DeBERTa models.\\
 \textbf{Both:} reviewed the same 90 training pairs, examined validation errors, and wrote the report and poster. The evidence selection and label review of the extension were carried out within the Senior Project II team.
 
