@@ -31,7 +31,7 @@ Code shared by all milestones (the reproducible pipeline) is at the top level.
 | **Item 1 — Proposal** | [`assignment_1/`](assignment_1/) | [`HireMind_DL_Proposal_Final.pdf`](assignment_1/HireMind_DL_Proposal_Final.pdf) |
 | **Item 2 — Milestones 1–2** (related work, data, M0 baseline) | [`assignment_2/`](assignment_2/) | [`HireMind_A2_Milestones_1_2.pdf`](assignment_2/HireMind_A2_Milestones_1_2.pdf) |
 | **Item 3 — Preliminary results** (validation only) | [`assignment_3/`](assignment_3/) | [`HireMind_Assignment_3.pdf`](assignment_3/HireMind_Assignment_3.pdf) |
-| **Item 4 — Final research project** (held-out test) | [`assignment_4/`](assignment_4/) | [`HireMind_Final_Report.pdf`](assignment_4/HireMind_Final_Report.pdf) · [slides](assignment_4/HireMind_Presentation.pdf) · [poster](assignment_4/HireMind_A1_Poster.pdf) |
+| **Item 4 — Final research project** (held-out test) | [`assignment_4/`](assignment_4/) | [`HireMind_Final_Report.pdf`](assignment_4/HireMind_Final_Report.pdf) · [poster](assignment_4/HireMind_A1_Poster.pdf) |
 
 ## Models
 
@@ -117,19 +117,33 @@ Outputs go to `outputs/` (`*_per_seed.csv`, `*_confusions.json`, `*_summary.csv`
 
 The original Colab notebooks are kept as the record of the actual runs: [`assignment_2/notebooks/HireMind_M0_Baseline.ipynb`](assignment_2/notebooks/HireMind_M0_Baseline.ipynb) (Item 2), [`assignment_3/notebooks/HireMind_Assignments_2_3_4_SetupFixed.ipynb`](assignment_3/notebooks/HireMind_Assignments_2_3_4_SetupFixed.ipynb) (teacher, M1, M2, validation) and [`assignment_4/code/HireMind_A4_Final_Evaluation.ipynb`](assignment_4/code/HireMind_A4_Final_Evaluation.ipynb) (held-out test). The scripts above use the same functions and settings without the Google Drive and crash-recovery code.
 
-### Where each table and figure comes from (Item 4 paper)
+### Where each table and figure of the final report comes from
 
-| Paper item | Saved result file | Rebuild from saved file | Regenerate from scratch |
-|---|---|---|---|
-| Table 1, frozen partitions | `splits/manifest.json` | `reproduce_paper_tables.py` | `build_splits.py` |
-| Table 2, validation comparison | `assignment_3/item3_evidence/reports/validation/per_seed.csv` | `reproduce_paper_tables.py` | `evaluate.py --split validation --benchmark` |
-| Table 3, individual CPU runs | same file (latency, IQR, peak RSS) | `reproduce_paper_tables.py` | `evaluate.py --split validation --benchmark` |
-| Figure 1, accuracy vs latency | same file | `assignment_3/reproduce_item3_figures.py` | `evaluate.py --split validation --benchmark` |
-| Figure 2, quantization ablation | same file (`Linear only`, `Embeddings only`, `M2` rows) | `assignment_3/reproduce_item3_figures.py` | `quantize_m2.py --all-variants` |
-| Table 4, temperature ablation | `.../validation/temperature_ablation.csv` | `reproduce_paper_tables.py` | `train.py --model M1 --ablation` |
-| Table 5, held-out test | `assignment_4/results/per_seed.csv`, `summary_mean_sample_SD.csv` | `reproduce_paper_tables.py`, `assignment_4/code/verify_tables.py` | `evaluate.py --split test` |
-| Figure 3, test confusion (M2 seed 44) | `assignment_4/results/confusions.json` | `assignment_4/code/plot_test.py` | `evaluate.py --split test` |
-| H1/H2 checks | `assignment_4/results/hypotheses.json`, `paired_changes.csv` | `reproduce_paper_tables.py` | `evaluate.py --split test --benchmark` |
+Final report: [`assignment_4/HireMind_Final_Report.pdf`](assignment_4/HireMind_Final_Report.pdf). Every number in it is checked by four scripts that need no data, weights or GPU, and run on every push (see *Tested*):
+
+```sh
+python scripts/reproduce_paper_tables.py           # Tables 1, 4, 8 and Figures 3-5
+python assignment_4/code/verify_tables.py          # Table 4 from the nine test confusion matrices
+python assignment_4/code/verify_report_tables.py   # Tables 2, 3, 5, 6, 7, 9
+python senior2_update/verify_extension.py          # Tables 10-11 (Section 5.6)
+```
+
+| Report item | Saved result file | Regenerate from scratch |
+|---|---|---|
+| Table 1, dataset and splits | `splits/manifest.json`, `splits/splits.csv` | `build_splits.py` |
+| Table 2, input lengths | `assignment_2/results/dataset_stats.json` | M0 notebook, `assignment_2/notebooks/HireMind_M0_Baseline.ipynb` (data audit cells) |
+| Table 3, M0 learning-rate search | `assignment_3/item3_evidence/reports/validation/M0_learning_rate_search.csv` | `train.py --model M0 --search` |
+| Figure 1, M2 architecture | drawn in LaTeX (`assignment_4/paper/main.tex`) | — |
+| Figure 2, training curves (seed 42) | `.../validation/M0_seed42_curves.png`, `M1_seed42_curves.png` | `train.py --model M0` / `--model M1` |
+| Table 4, main comparison (validation + test) | `.../validation/per_seed.csv`, `assignment_4/results/per_seed.csv`, `summary_mean_sample_SD.csv` | `evaluate.py --split validation/test --benchmark` |
+| Table 5, test per seed and paired changes | `assignment_4/results/per_seed.csv`, `paired_changes.csv` | `evaluate.py --split test` |
+| Table 6, CPU benchmark per run | `.../validation/per_seed.csv` (latency, IQR, tokenizer-inclusive, RSS) | `evaluate.py --split validation --benchmark` |
+| Figure 3, accuracy vs latency | same file | `evaluate.py --split validation --benchmark` |
+| Table 7, per-class test results | `assignment_4/results/confusions.json` | `evaluate.py --split test` |
+| Figure 4, test confusion (M2 seed 44) | `assignment_4/results/confusions.json` | `evaluate.py --split test` |
+| Table 8 and Figure 5, ablations | `.../validation/per_seed.csv`, `temperature_ablation.csv` | `quantize_m2.py --all-variants`, `train.py --model M1 --ablation` |
+| Table 9, hypotheses | `assignment_4/results/hypotheses.json` | `evaluate.py --split test --benchmark` |
+| Tables 10-11, Senior II extension | `senior2_update/results/` | [Senior-2/experiments](https://github.com/Hams770/Senior-2/tree/main/experiments) |
 
 Item 2 figures and results (`assignment_2/paper/figures/`, `assignment_2/results/`) come from the M0 notebook.
 
@@ -161,7 +175,7 @@ Last tested run (8 November 2026, Ubuntu, Python 3.13, CPU only): all steps pass
 assignment_1/             Item 1: proposal (PDF + LaTeX), AI review, literature pack
 assignment_2/             Item 2: milestones report (PDF + LaTeX + figures), M0 notebook, results, audit/benchmark scripts
 assignment_3/             Item 3: preliminary-results paper, notebook, validation evidence (item3_evidence/)
-assignment_4/             Item 4: final paper, slides, poster, test evaluation notebook and code, test results
+assignment_4/             Item 4: final report (PDF + LaTeX), A1 poster, test evaluation notebook and code, test results
 src/hiremind_dl/          shared code: splits.py (cleaning + split), data.py (download, checks, tokenization),
                           models.py (student/teacher, KD loss), training.py, evaluation.py,
                           quantization.py (M2), benchmark.py (size, MACs, CPU latency)
@@ -183,6 +197,6 @@ ChatGPT and Claude were used for code debugging and language editing. All experi
 
 - Overleaf, Item 1 proposal: https://www.overleaf.com/project/6acffdc25099ba40f22e8c46/share#865f4fc4739de1c88a160527c2ef36eae1981d1718b814aa
 - Overleaf, Item 2 Milestones 1–2: https://www.overleaf.com/project/6adb4cc6c2e32fc022083954/share#4ba0bb552aa2a65c09a740720fe7b8bfbae12b644691937f
-- **Project portfolio (this repository, linked in the final paper, slides and poster QR):** https://github.com/Hams770/HireMind-DL
+- **Project portfolio (this repository, linked on the final report's title page and in the poster QR):** https://github.com/Hams770/HireMind-DL
 - Team fork with the same content (linked in the Item 3 paper): https://github.com/RAWANKHOJAH/HireMind-DL
 - HireMind platform (Senior Project II), where this classifier is used: https://github.com/Hams770/Senior-2

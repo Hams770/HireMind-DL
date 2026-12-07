@@ -57,10 +57,10 @@ earlier run of the same workflow on another GitHub machine gave 926 ms for DeBER
 ## In the paper
 
 These results are Section 5.6 of the final paper ([`../assignment_4/HireMind_Final_Report.pdf`](../assignment_4/HireMind_Final_Report.pdf),
-Tables 4 and 5), slide 14 of the presentation and the poster.
+Tables 10 and 11) and the poster.
 
 ```sh
-python senior2_update/verify_extension.py        # recomputes Tables 4-5 from the saved files and checks the paper (numpy only)
+python senior2_update/verify_extension.py        # recomputes Tables 10-11 from the saved files and checks the paper (numpy only)
 python senior2_update/cost/measure_cost.py       # re-measures the cost table (downloads the four checkpoints, ~10 min on CPU)
 ```
 
