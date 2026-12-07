@@ -16,10 +16,10 @@ These commands require no checkpoints, Drive account or GPU. The verifier checks
 
 | Paper output | Data and reconstruction |
 |---|---|
-| Partition sizes | Count rows by split in ../assignment_3/item3_evidence/reproducibility/splits.csv. |
+| Dataset statistics (Table 1) | Count rows, labels, CVs and job groups by split in ../splits/splits.csv. |
 | Validation comparison | ../assignment_3/item3_evidence/reports/validation/per_seed.csv; select M0, M1, M2; group by model and aggregate mean/sample SD. The validation figure script does this. |
-| Accuracy–latency and component ablation plots | ../assignment_3/reproduce_item3_figures.py reads the same CSV and plots individual seeds with latency quartiles or paired quantization variants. |
-| Individual CPU runs | Read latency_ms, iqr_ms and peak_process_MiB by model and seed in the comparison CSV. The benchmark_sessions directory contains individual timings. |
+| Component ablation plot (Figure 3; the accuracy–latency plot stays in Item 3) | ../assignment_3/reproduce_item3_figures.py reads the same CSV and plots individual seeds with latency quartiles or paired quantization variants. |
+| Latency and per-run IQR (Table 2) | Read latency_ms, iqr_ms and peak_process_MiB by model and seed in the comparison CSV. The benchmark_sessions directory contains individual timings. |
 | Temperature table | ../assignment_3/item3_evidence/reports/validation/temperature_ablation.csv; compare each seed's best validation checkpoint at T=1 vs T=2. |
 | Held-out comparison and error figure | code/verify_tables.py and code/plot_test.py. results/per_seed.csv contains all nine records; results/paired_changes.csv and hypotheses.json give direction and thresholds. |
 | Recovery and source identity | ../assignment_3/item3_evidence/recovery_incident plus results/final_freeze.json, with the nine expected file digests in the evaluation code. |
@@ -34,8 +34,8 @@ For provenance, code/HireMind_A4_Final_Evaluation.ipynb contains the setup and d
 ## Oral defense practice
 The speaker notes give a full script for each slide and assign both team members roles totaling about 14 minutes 20 seconds before questions (slide 14, the Senior Project II extension, adds one minute). Time one full rehearsal. Both should be able to answer: Why macro-F1 rather than accuracy? How can a smaller model run slower? Why does M1 seed 44 matter for interpreting M2 errors? Why did the missing H1 gain prevent confirming retention? What does cross-split CV overlap allow you to claim?
 
-## Senior Project II extension (Section 12)
-Section 12, slide 14 and the poster's "Findings and limits" panel add the follow-up that raised Good Fit recall. The
+## Senior Project II extension (Section 5.6)
+Section 5.6, slide 14 and the poster add the follow-up that raised Good Fit recall. The
 earlier sections and their numbers are unchanged. Check its tables with `python senior2_update/verify_extension.py`;
 details in [../senior2_update](../senior2_update/).
 

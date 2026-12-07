@@ -1,4 +1,4 @@
-"""Check the paper's extension tables (Section 12, Tables 6-7) against the saved result files.
+"""Check the paper's extension tables (Section 5.6, Tables 4-5) against the saved result files.
 
 Recomputes accuracy, macro-F1 and per-class recall/precision from the test confusion matrices,
 reads the cost file, and checks that every value printed in assignment_4/paper/main.tex matches.
