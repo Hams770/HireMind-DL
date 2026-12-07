@@ -1,0 +1,20 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta}
+\definecolor{vio}{HTML}{6D28D9}\definecolor{ink}{HTML}{141A33}\definecolor{teal}{HTML}{0E7490}\definecolor{pink}{HTML}{BE185D}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm,
+ blk/.style={draw, rounded corners=3pt, minimum height=17mm, text width=29mm, align=center, font=\small\color{ink}, line width=0.8pt},
+ q/.style={blk, fill=vio!12, draw=vio},
+ f/.style={blk, fill=gray!10, draw=gray!60},
+ arr/.style={-{Stealth[length=2.6mm]}, line width=1pt, draw=ink}]
+\node[f] (in) {\textbf{Input}\\ \footnotesize[CLS] CV [SEP] job [SEP]\\256 tokens};
+\node[q, right=of in] (emb) {\textbf{Embeddings}\\ \footnotesize $30{,}522\times128$\\8-bit weights};
+\node[q, right=of emb] (l1) {\textbf{Transformer 1}\\ \footnotesize 2 heads + FFN\\Linear INT8, LN FP32};
+\node[q, right=of l1] (l2) {\textbf{Transformer 2}\\ \footnotesize same};
+\node[q, right=of l2] (hd) {\textbf{Pooler + head}\\ \footnotesize $128\rightarrow3$\\Linear INT8};
+\node[f, right=of hd] (out) {\textbf{Output}\\ \footnotesize P(No Fit)\\P(Potential)\\P(Good Fit)};
+\foreach \a/\b in {in/emb,emb/l1,l1/l2,l2/hd,hd/out} \draw[arr] (\a) -- (\b);
+\node[above=3mm of l1.north east, anchor=south, font=\small\color{ink}, draw=vio, dashed, rounded corners=3pt, inner sep=4pt, fill=white] (src) {Distilled M1 weights (BERT-base teacher, $T{=}2$) \;$\rightarrow$\; post-training quantization on CPU, no retraining \;\textbullet\; 17.6 MB $\rightarrow$ 4.7 MB, 4.4M parameters};
+\end{tikzpicture}
+\end{document}
