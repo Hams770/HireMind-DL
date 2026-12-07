@@ -53,7 +53,7 @@ def picture(frame_id, text_id, path, pad=0.08):
 
 # Title block
 runs(10, [["HireMind: ", "Can a Tiny Compressed Model Spot Good-Fit Candidates?"]])
-runs(11, [["Rawan Khojah, Hams Aljohani · Group [X]"]])
+runs(11, [["Rawan Khojah, Hams Aljohani"]])
 runs(12, [["Supervised by ", "Dr Naila Marir", " · Effat College of Engineering"]])
 picture(6, 7, f"{A}/logo.png", pad=0.12)
 picture(13, 14, f"{A}/qr_github.png", pad=0.04)
@@ -123,7 +123,7 @@ runs(155, [["Quantize the improved model"], ["BERT-Tiny + knowledge line, then p
 runs(158, [["[1] Hinton et al. (2015). Distilling the Knowledge in a Neural Network. arXiv."],
            ["[2] Zafrir et al. (2019). Q8BERT: Quantized 8Bit BERT. EMC² Workshop, NeurIPS."],
            ["[3] Turc et al. (2019). Well-Read Students Learn Better. arXiv."]])
-runs(160, [["CS 4085 Deep Learning · Final Project Poster · Group [X]"]])
+runs(160, [["CS 4085 Deep Learning · Final Project Poster"]])
 
 p.save(OUT)
 print("saved", OUT)
