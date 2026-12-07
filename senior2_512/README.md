@@ -29,4 +29,4 @@ Weights are not stored in this repository; the last notebook cell saves them wit
 **Result (validation, 3 seeds):** Good Fit recall rose from 16.96% (256 tokens) to 31.72% (512 tokens), accuracy from
 52.50% to 54.33%. On the test split (seed 42, run once) Good Fit recall was 34.28% against 15.07% for the paper's model.
 The trained weights are in [Senior-2/experiments/02_m0_512_tokens/weights](https://github.com/Hams770/Senior-2/tree/main/experiments/02_m0_512_tokens/weights);
-this step is the first row of the paper's extension (Section 12, [`../senior2_update`](../senior2_update/)).
+this step is the first row of the paper's extension (Section 5.6, [`../senior2_update`](../senior2_update/)).

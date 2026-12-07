@@ -61,7 +61,7 @@ Source files: [`assignment_4/results/`](assignment_4/results/). Validation-stage
 
 The paper's classifier is the fit classifier of the HireMind platform. During Senior Project II its Good Fit
 detection was raised in steps (512 tokens, a knowledge line, evidence selection, and finally DeBERTa-v3-small): on the
-test split, Good Fit recall went from 15.07% to 36.90% and macro-F1 from 37.89% to 45.11%. This is Section 12 of the
+test split, Good Fit recall went from 15.07% to 36.90% and macro-F1 from 37.89% to 45.11%. This is Section 5.6 of the
 final paper (with the cost: DeBERTa has 32 times the parameters and is about 96 times slower on one CPU thread, while
 BERT-Tiny with the knowledge line keeps the original size and reaches 39.08% Good Fit recall on test). Summary, cost
 table and checks in [`senior2_update/`](senior2_update/) (`python senior2_update/verify_extension.py`); every experiment
@@ -171,7 +171,7 @@ configs/experiment.json   frozen protocol, search grids, selected hyperparameter
 splits/                   frozen train/validation/test row IDs and manifest (used by Items 2-4)
 data/README.md            dataset link and limitations (no raw data)
 senior2_512/              Senior Project II extension: retrain M0 with 512-token inputs (Colab notebook)
-senior2_update/           Senior Project II extension (paper Section 12): summary, cost, saved results, verify_extension.py
+senior2_update/           Senior Project II extension (paper Section 5.6): summary, cost, saved results, verify_extension.py
 requirements.txt          pinned package versions
 ```
 
