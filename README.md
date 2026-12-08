@@ -73,6 +73,7 @@ in [Senior-2/experiments](https://github.com/Hams770/Senior-2/tree/main/experime
 - **Pinned revision:** `08978e21714984bb417547d2c0f9b477f5298163`. The scripts download `train.csv` and `test.csv` at this revision automatically and stop if their SHA-256 differs from [`configs/experiment.json`](configs/experiment.json).
 - **Splits:** 4,993 training, 1,162 validation and 1,759 test pairs after cleaning. Jobs never appear in two splits; 474 CVs appear in both training and test. The split definition (row IDs and labels only, no text) is [`splits/splits.csv`](splits/splits.csv), SHA-256 `2ff3926c…539f9b`; [`splits/README.md`](splits/README.md) and [`data/README.md`](data/README.md) explain it.
 - **Not in this repository:** raw CV/job text, tokenized caches, model weights and teacher logits. They are recreated locally in `data/cache/` and `runs/`, which are git-ignored.
+- **Trained weights (download link):** [HireMind_DL_Final_Weights on Google Drive](https://drive.google.com/drive/folders/1LfF5E3d7pdDExkd6jP_xnEufjutFkDqj) (anyone with the link can view). See *Option C* below.
 
 ## Installation
 
@@ -96,7 +97,7 @@ All settings come from [`configs/experiment.json`](configs/experiment.json): the
 pip install numpy==2.1.3 pandas==2.2.3 matplotlib==3.10.1 tabulate==0.9.0   # or the full requirements
 python scripts/reproduce_paper_tables.py
 ```
-It rebuilds Tables 1–5 and the hypothesis checks from the saved result files, asserts that they equal the numbers printed in the papers, and redraws the three figures.
+It rebuilds the report's tables and hypothesis checks from the saved result files, asserts that they equal the numbers printed in the report, and redraws the figures. The other three check scripts are listed under *Where each table and figure of the final report comes from*.
 
 **Option B, retrain everything from the raw data (GPU recommended):**
 ```sh
@@ -108,12 +109,33 @@ python scripts/train.py --model teacher --search
 python scripts/train.py --model teacher       # selected teacher + cached training logits
 python scripts/train.py --model M1 --search   # lr x temperature search (seed 42)
 python scripts/train.py --model M1            # selected M1, seeds 42 43 44
-python scripts/train.py --model M1 --ablation # T = 1 ablation (Table 4)
-python scripts/quantize_m2.py --all-variants  # M2 + one-factor quantization ablation (Figure 2)
-python scripts/evaluate.py --split validation --benchmark   # Tables 2-3, Figure 1
-python scripts/evaluate.py --split test --benchmark         # Table 5 and hypotheses (run once, after selection)
+python scripts/train.py --model M1 --ablation # T = 1 ablation (Table 8)
+python scripts/quantize_m2.py --all-variants  # M2 + one-factor quantization ablation (Table 8, Figure 5)
+python scripts/evaluate.py --split validation --benchmark   # validation part of Table 4, Table 6, Figure 3
+python scripts/evaluate.py --split test --benchmark         # test part of Table 4, Tables 5, 7, 9 (run once, after selection)
 ```
 Outputs go to `outputs/` (`*_per_seed.csv`, `*_confusions.json`, `*_summary.csv`); the test command also prints the difference from the published per-seed results. The `--search` steps can be skipped because the selected values are already in the config. Exact numbers can differ slightly on other GPUs or library builds; CPU latency depends on the processor.
+
+**Option C, evaluate the published checkpoints without training (CPU is enough):**
+
+Download the six files from [HireMind_DL_Final_Weights](https://drive.google.com/drive/folders/1LfF5E3d7pdDExkd6jP_xnEufjutFkDqj). Each file name is the run name the scripts expect:
+
+| Model | Files | Size |
+|---|---|---|
+| M0 (supervised) | `M0_s42_lr0.0001.pt`, `M0_s43_lr0.0001.pt`, `M0_s44_lr0.0001.pt` | 17.6 MB each |
+| M1 (distilled, T = 2) | `M1_s42_lr5e-05_T2.pt`, `M1_s43_lr5e-05_T2.pt`, `M1_s44_lr5e-05_T2.pt` | 17.6 MB each |
+| M2 (quantized) | no file: built from M1 by `quantize_m2.py` in a few seconds on CPU | 4.7 MB each |
+
+The BERT-base teacher (438 MB) is not shared; it is only needed to retrain M1. Put each file in `runs/<name without .pt>/weights.pt`, then build M2 and evaluate:
+
+```sh
+for f in M0_s42_lr0.0001 M0_s43_lr0.0001 M0_s44_lr0.0001 M1_s42_lr5e-05_T2 M1_s43_lr5e-05_T2 M1_s44_lr5e-05_T2; do
+  mkdir -p runs/$f && mv ~/Downloads/$f.pt runs/$f/weights.pt
+done
+python scripts/prepare_data.py                       # dataset + tokenized validation/test sets
+python scripts/quantize_m2.py                        # M2 from each M1 seed -> runs/M2_s4*/weights.pt
+python scripts/evaluate.py --split test --benchmark  # prints the difference from the published per-seed results
+```
 
 The original Colab notebooks are kept as the record of the actual runs: [`assignment_2/notebooks/HireMind_M0_Baseline.ipynb`](assignment_2/notebooks/HireMind_M0_Baseline.ipynb) (Item 2), [`assignment_3/notebooks/HireMind_Assignments_2_3_4_SetupFixed.ipynb`](assignment_3/notebooks/HireMind_Assignments_2_3_4_SetupFixed.ipynb) (teacher, M1, M2, validation) and [`assignment_4/code/HireMind_A4_Final_Evaluation.ipynb`](assignment_4/code/HireMind_A4_Final_Evaluation.ipynb) (held-out test). The scripts above use the same functions and settings without the Google Drive and crash-recovery code.
 
