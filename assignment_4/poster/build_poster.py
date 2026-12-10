@@ -57,7 +57,7 @@ runs(11, [["Rawan Khojah, Hams Aljohani"]])
 runs(12, [["Supervised by ", "Dr Naila Marir", " · Effat College of Engineering"]])
 picture(6, 7, f"{A}/logo.png", pad=0.12)
 picture(13, 14, f"{A}/qr_github.png", pad=0.04)
-runs(17, [["video QR"], ["added with the link"]])
+picture(16, 17, f"{A}/qr_video.png", pad=0.04)
 
 # Introduction
 runs(22, [["A CPU-sized model could flag ", "Good Fit CVs", " for recruiters."],
