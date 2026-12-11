@@ -1,7 +1,7 @@
 # HireMind | CS4085 final research project
 Rawan Khojah and Hams Aljohani · Effat University
 
-Report: [HireMind_Final_Report.pdf](HireMind_Final_Report.pdf) (LaTeX source in [paper/](paper/)) · Poster: [HireMind_A1_Poster.pdf](HireMind_A1_Poster.pdf) (course template, source in [poster/](poster/)) · Video: [video/HireMind_AI_Video.mp4](video/HireMind_AI_Video.mp4) · Item 3 materials: [../assignment_3](../assignment_3/) · Project overview: [../README.md](../README.md)
+Report: [HireMind_Final_Report.pdf](HireMind_Final_Report.pdf) (LaTeX source in [paper/](paper/)) · Poster: [HireMind_A1_Poster.pdf](HireMind_A1_Poster.pdf) (course template, source in [poster/](poster/)) · Video: [Google Drive](https://drive.google.com/file/d/1sTs1xDVcFzAynv7OG5Fb_HDRE4VllEUa/view) (copy in [video/](video/)) · Item 3 materials: [../assignment_3](../assignment_3/) · Project overview: [../README.md](../README.md)
 
 The paper compares supervised BERT-Tiny (M0), a distilled student (M1) and its quantized state (M2) for three-way CV–job compatibility. This folder includes the report, A1 poster, evaluation code, editable paper source and saved evidence. The nine held-out evaluations are complete.
 
