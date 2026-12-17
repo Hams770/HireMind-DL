@@ -1,0 +1,26 @@
+name: conference-partial
+# Interim summary of the finished jobs of run 50081433529 while the slow jobs still run.
+on:
+  push:
+    branches: [conference-partial]
+jobs:
+  partial:
+    runs-on: ubuntu-latest
+    permissions: { contents: write, actions: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install numpy==2.1.3 pandas==2.2.3
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/runs, pattern: "run-*", run-id: 50081433529, github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: cvsplit, path: conference, run-id: 50081433529, github-token: "${{ github.token }}" }
+      - run: python conference/summary.py /tmp/runs
+      - run: |
+          mkdir -p /tmp/pub/runs && find /tmp/runs -name "*.json" -exec cp {} /tmp/pub/runs/ \;
+          cp conference/results/* /tmp/pub/ && cp conference/splits_cv* /tmp/pub/
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout -q --orphan conference-results-partial && git rm -rqf . && git clean -fdq
+          mkdir -p conference/results && cp -r /tmp/pub/* conference/results/
+          git add conference/results && git commit -qm "Interim results of run 50081433529" && git push -qf origin conference-results-partial
