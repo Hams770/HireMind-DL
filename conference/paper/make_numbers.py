@@ -180,6 +180,12 @@ for k, label in (("m0", "M0 BERT-Tiny, 256"), ("knowledge", "BERT-Tiny + knowled
     mac(f"Fair{tag}Reach", f"{reach:.0f}")
 (P / "tab_fair.tex").write_text("\n".join(lines) + "\n")
 
+# ---------- drop rows whose results are all missing ----------
+for fn in ("tab_main.tex", "tab_seeds8.tex", "tab_cv.tex", "tab_cost.tex", "tab_fair.tex"):
+    rows = (P / fn).read_text().strip().split("\n")
+    keep = [r for r in rows if not all(c.strip().rstrip("\\ ").strip() in ("??", "--") for c in r.split("&")[1:])]
+    (P / fn).write_text("\n".join(keep) + "\n")
+
 # ---------- macros used in the text ----------
 def mm(v, sd=True):
     return f(v, sd)
