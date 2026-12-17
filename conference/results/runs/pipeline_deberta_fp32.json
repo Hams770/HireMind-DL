@@ -1,0 +1,49 @@
+{
+  "name": "pipeline_deberta_fp32",
+  "model": "deberta_fp32",
+  "threads": 1,
+  "batch_size": 1,
+  "env": {
+    "python": "3.13.18",
+    "cpu": "x86_64",
+    "cpus": 4,
+    "torch": "2.11.0+cpu",
+    "transformers": "4.51.3"
+  },
+  "size_MB": 567.631339,
+  "parameters": 141897219,
+  "timing": {
+    "input_building_ms": {
+      "median_ms": 18.893588999986832,
+      "q1_ms": 13.367306000006351,
+      "q3_ms": 24.905234499982498,
+      "mean_ms": 20.34687360000002,
+      "n": 60
+    },
+    "tokenization_ms": {
+      "median_ms": 0.7516374999738673,
+      "q1_ms": 0.7111294999759821,
+      "q3_ms": 0.8027670000103626,
+      "mean_ms": 0.7829375166693353,
+      "n": 60
+    },
+    "model_only_ms": {
+      "median_ms": 847.8300220000108,
+      "q1_ms": 834.5931327500011,
+      "q3_ms": 861.0144140000102,
+      "mean_ms": 848.4568559333345,
+      "n": 60
+    },
+    "full_pipeline_ms": {
+      "median_ms": 881.3774844999784,
+      "q1_ms": 863.1319489999782,
+      "q3_ms": 890.9909917500158,
+      "mean_ms": 876.6194269833327,
+      "n": 60
+    }
+  },
+  "max_len": 512,
+  "peak_process_MiB": 1695.32421875,
+  "process_MiB_before_model": 413.78125,
+  "utc": "2026-12-17T15:01:17Z"
+}

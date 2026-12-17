@@ -1,0 +1,94 @@
+{
+  "name": "deberta_orig_s45",
+  "kind": "deberta",
+  "split": "orig",
+  "seed": 45,
+  "weights": "M7_deberta_kev_D1_s45_best.pt",
+  "weights_sha256": "a6f82051e215f72989d387c906e68fd8fa6375527ec322f011f5e6ec4fbe07ba",
+  "env": {
+    "python": "3.13.18",
+    "cpu": "x86_64",
+    "cpus": 4,
+    "torch": "2.11.0+cpu",
+    "transformers": "4.51.3"
+  },
+  "validation": {
+    "rows": 1162,
+    "accuracy": 56.28227194492255,
+    "macro_f1": 48.404992338473484,
+    "confusion": [
+      [
+        447,
+        98,
+        34
+      ],
+      [
+        116,
+        145,
+        33
+      ],
+      [
+        69,
+        158,
+        62
+      ]
+    ],
+    "predicted_share": [
+      54.38898450946644,
+      34.50946643717728,
+      11.101549053356282
+    ],
+    "no_fit_precision": 70.72784810126582,
+    "no_fit_recall": 77.2020725388601,
+    "no_fit_f1": 73.82328654004955,
+    "potential_fit_precision": 36.15960099750624,
+    "potential_fit_recall": 49.31972789115646,
+    "potential_fit_f1": 41.726618705035975,
+    "good_fit_precision": 48.06201550387597,
+    "good_fit_recall": 21.453287197231834,
+    "good_fit_f1": 29.665071770334926
+  },
+  "validation_recorded_gpu_fp16": {
+    "accuracy": 56.2823,
+    "macro_f1": 48.405,
+    "good_fit_recall": 21.4533
+  },
+  "validation_accuracy_difference": 2.8055077450517274e-05,
+  "test": {
+    "rows": 1759,
+    "accuracy": 51.222285389425814,
+    "macro_f1": 45.82346137983828,
+    "confusion": [
+      [
+        573,
+        140,
+        144
+      ],
+      [
+        125,
+        223,
+        96
+      ],
+      [
+        133,
+        220,
+        105
+      ]
+    ],
+    "predicted_share": [
+      47.24275156338829,
+      33.143831722569644,
+      19.61341671404207
+    ],
+    "no_fit_precision": 68.95306859205776,
+    "no_fit_recall": 66.86114352392065,
+    "no_fit_f1": 67.8909952606635,
+    "potential_fit_precision": 38.25042881646655,
+    "potential_fit_recall": 50.22522522522522,
+    "potential_fit_f1": 43.42745861733203,
+    "good_fit_precision": 30.434782608695656,
+    "good_fit_recall": 22.925764192139738,
+    "good_fit_f1": 26.1519302615193
+  },
+  "utc": "2026-12-17T15:27:39Z"
+}

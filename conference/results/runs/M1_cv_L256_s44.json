@@ -1,0 +1,250 @@
+{
+  "name": "M1_cv_L256_s44",
+  "split": "cv",
+  "kind": "M1",
+  "seed": 44,
+  "max_len": 256,
+  "lr": 5e-05,
+  "temperature": 2.0,
+  "best_step": 800,
+  "updates": 912,
+  "train_seconds": 129,
+  "train_rows": 4859,
+  "env": {
+    "python": "3.13.18",
+    "cpu": "x86_64",
+    "cpus": 4,
+    "torch": "2.11.0+cpu",
+    "transformers": "4.51.3"
+  },
+  "history": [
+    {
+      "step": 100,
+      "epoch": 1,
+      "train_objective": 1.0994583284854889,
+      "validation_ce": 1.0595743166066722,
+      "validation_macro_f1": 21.61410018552876,
+      "validation_accuracy": 47.97529169526425
+    },
+    {
+      "step": 200,
+      "epoch": 1,
+      "train_objective": 1.0350599133968352,
+      "validation_ce": 1.06527103589018,
+      "validation_macro_f1": 21.61410018552876,
+      "validation_accuracy": 47.97529169526425
+    },
+    {
+      "step": 300,
+      "epoch": 1,
+      "train_objective": 1.0089024847745895,
+      "validation_ce": 1.0510312666529733,
+      "validation_macro_f1": 21.61410018552876,
+      "validation_accuracy": 47.97529169526425
+    },
+    {
+      "step": 400,
+      "epoch": 2,
+      "train_objective": 0.9716164773702621,
+      "validation_ce": 1.0145703001061612,
+      "validation_macro_f1": 33.76588096958697,
+      "validation_accuracy": 50.240219629375424
+    },
+    {
+      "step": 500,
+      "epoch": 2,
+      "train_objective": 0.9242057865858078,
+      "validation_ce": 0.9951457456112235,
+      "validation_macro_f1": 38.02977550010956,
+      "validation_accuracy": 51.61290322580645
+    },
+    {
+      "step": 600,
+      "epoch": 2,
+      "train_objective": 0.9023535907268524,
+      "validation_ce": 0.9887678225562436,
+      "validation_macro_f1": 40.88861669098161,
+      "validation_accuracy": 52.16197666437886
+    },
+    {
+      "step": 700,
+      "epoch": 3,
+      "train_objective": 0.8717709338665008,
+      "validation_ce": 0.9731623715706369,
+      "validation_macro_f1": 41.164708101690024,
+      "validation_accuracy": 50.78929306794784
+    },
+    {
+      "step": 800,
+      "epoch": 3,
+      "train_objective": 0.8284864759445191,
+      "validation_ce": 0.9607056880864527,
+      "validation_macro_f1": 41.89866217899294,
+      "validation_accuracy": 51.20109814687714
+    },
+    {
+      "step": 900,
+      "epoch": 3,
+      "train_objective": 0.8338208997249603,
+      "validation_ce": 0.9606130589502841,
+      "validation_macro_f1": 41.61545328359056,
+      "validation_accuracy": 50.92656142759095
+    },
+    {
+      "step": 912,
+      "epoch": 3,
+      "train_objective": 0.8254768351713816,
+      "validation_ce": 0.9608002358621821,
+      "validation_macro_f1": 41.61545328359056,
+      "validation_accuracy": 50.92656142759095
+    }
+  ],
+  "size_MB": 17.561,
+  "validation": {
+    "rows": 1457,
+    "accuracy": 51.20109814687714,
+    "macro_f1": 41.89866217899294,
+    "confusion": [
+      [
+        568,
+        38,
+        93
+      ],
+      [
+        295,
+        66,
+        26
+      ],
+      [
+        202,
+        57,
+        112
+      ]
+    ],
+    "predicted_share": [
+      73.09540150995196,
+      11.050102951269732,
+      15.85449553877831
+    ],
+    "no_fit_precision": 53.333333333333336,
+    "no_fit_recall": 81.25894134477825,
+    "no_fit_f1": 64.39909297052154,
+    "potential_fit_precision": 40.993788819875775,
+    "potential_fit_recall": 17.05426356589147,
+    "potential_fit_f1": 24.087591240875913,
+    "good_fit_precision": 48.484848484848484,
+    "good_fit_recall": 30.18867924528302,
+    "good_fit_f1": 37.2093023255814
+  },
+  "test": {
+    "rows": 1598,
+    "accuracy": 50.75093867334168,
+    "macro_f1": 35.91489315295568,
+    "confusion": [
+      [
+        696,
+        37,
+        83
+      ],
+      [
+        326,
+        40,
+        16
+      ],
+      [
+        292,
+        33,
+        75
+      ]
+    ],
+    "predicted_share": [
+      82.22778473091364,
+      6.88360450563204,
+      10.888610763454318
+    ],
+    "no_fit_precision": 52.96803652968036,
+    "no_fit_recall": 85.29411764705883,
+    "no_fit_f1": 65.35211267605634,
+    "potential_fit_precision": 36.36363636363637,
+    "potential_fit_recall": 10.471204188481675,
+    "potential_fit_f1": 16.260162601626014,
+    "good_fit_precision": 43.103448275862064,
+    "good_fit_recall": 18.75,
+    "good_fit_f1": 26.132404181184672
+  },
+  "int8_size_MB": 4.674754,
+  "int8_validation": {
+    "rows": 1457,
+    "accuracy": 50.78929306794784,
+    "macro_f1": 42.02552880595081,
+    "confusion": [
+      [
+        554,
+        42,
+        103
+      ],
+      [
+        289,
+        66,
+        32
+      ],
+      [
+        194,
+        57,
+        120
+      ]
+    ],
+    "predicted_share": [
+      71.17364447494852,
+      11.324639670555937,
+      17.50171585449554
+    ],
+    "no_fit_precision": 53.42333654773385,
+    "no_fit_recall": 79.25608011444922,
+    "no_fit_f1": 63.824884792626726,
+    "potential_fit_precision": 40.0,
+    "potential_fit_recall": 17.05426356589147,
+    "potential_fit_f1": 23.91304347826087,
+    "good_fit_precision": 47.05882352941176,
+    "good_fit_recall": 32.34501347708895,
+    "good_fit_f1": 38.33865814696485
+  },
+  "int8_test": {
+    "rows": 1598,
+    "accuracy": 50.938673341677095,
+    "macro_f1": 37.48577659817382,
+    "confusion": [
+      [
+        680,
+        40,
+        96
+      ],
+      [
+        317,
+        45,
+        20
+      ],
+      [
+        277,
+        34,
+        89
+      ]
+    ],
+    "predicted_share": [
+      79.72465581977472,
+      7.446808510638298,
+      12.828535669586984
+    ],
+    "no_fit_precision": 53.37519623233909,
+    "no_fit_recall": 83.33333333333334,
+    "no_fit_f1": 65.07177033492823,
+    "potential_fit_precision": 37.81512605042017,
+    "potential_fit_recall": 11.780104712041885,
+    "potential_fit_f1": 17.964071856287426,
+    "good_fit_precision": 43.41463414634146,
+    "good_fit_recall": 22.25,
+    "good_fit_f1": 29.421487603305785
+  },
+  "weights_sha256": "778e58144bb6ec0203157a6f208d01f1dcd4fae798ea8a2e98ab5a99fc18cb9f",
+  "utc": "2026-12-17T17:59:07Z"
+}

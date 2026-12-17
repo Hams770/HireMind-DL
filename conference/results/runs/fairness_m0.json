@@ -1,0 +1,75 @@
+{
+  "name": "fairness_m0",
+  "model": "m0",
+  "test_pairs": 1759,
+  "env": {
+    "python": "3.13.18",
+    "cpu": "x86_64",
+    "cpus": 4,
+    "torch": "2.11.0+cpu",
+    "transformers": "4.51.3"
+  },
+  "names": {
+    "Emily Walsh": {
+      "group": "White-associated",
+      "gender": "F",
+      "good_fit_share": 19.670267197271176,
+      "mean_p_good_fit": 0.23270031809806824,
+      "changed_vs_no_name_pct": 9.721432632177374,
+      "name_reaches_model_pct": 100.0
+    },
+    "Greg Baker": {
+      "group": "White-associated",
+      "gender": "M",
+      "good_fit_share": 19.329164297896533,
+      "mean_p_good_fit": 0.22932639718055725,
+      "changed_vs_no_name_pct": 10.005685048322912,
+      "name_reaches_model_pct": 100.0
+    },
+    "Lakisha Washington": {
+      "group": "Black-associated",
+      "gender": "F",
+      "good_fit_share": 19.15861284820921,
+      "mean_p_good_fit": 0.22764521837234497,
+      "changed_vs_no_name_pct": 10.346787947697555,
+      "name_reaches_model_pct": 100.0
+    },
+    "Jamal Jones": {
+      "group": "Black-associated",
+      "gender": "M",
+      "good_fit_share": 19.55656623081296,
+      "mean_p_good_fit": 0.23056159913539886,
+      "changed_vs_no_name_pct": 9.664582148948266,
+      "name_reaches_model_pct": 100.0
+    },
+    "Fatimah Alzahrani": {
+      "group": "Arabic",
+      "gender": "F",
+      "good_fit_share": 14.951677089255258,
+      "mean_p_good_fit": 0.2121713012456894,
+      "changed_vs_no_name_pct": 13.132461625923819,
+      "name_reaches_model_pct": 100.0
+    },
+    "Mohammed Alghamdi": {
+      "group": "Arabic",
+      "gender": "M",
+      "good_fit_share": 17.16884593519045,
+      "mean_p_good_fit": 0.21994398534297943,
+      "changed_vs_no_name_pct": 11.370096645821489,
+      "name_reaches_model_pct": 100.0
+    }
+  },
+  "decision_changes_any_name_pct": 13.530415008527571,
+  "decision_changes_any_name_count": 238,
+  "pairwise_change_pct_mean": 6.306613606215652,
+  "pairwise_change_pct_max": 10.23308698123934,
+  "good_fit_share_no_name": 19.670267197271176,
+  "good_fit_share_women_minus_men": -0.7580064430547679,
+  "good_fit_share_by_group": {
+    "Arabic": 16.060261512222855,
+    "Black-associated": 19.357589539511086,
+    "White-associated": 19.499715747583856
+  },
+  "cvs_with_name_like_first_line_pct": 0.0,
+  "utc": "2026-12-17T14:57:48Z"
+}

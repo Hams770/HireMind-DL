@@ -1,0 +1,177 @@
+{
+  "name": "M0_orig_L256_s46",
+  "split": "orig",
+  "kind": "M0",
+  "seed": 46,
+  "max_len": 256,
+  "lr": 0.0001,
+  "temperature": null,
+  "best_step": 600,
+  "updates": 939,
+  "train_seconds": 240,
+  "train_rows": 4993,
+  "env": {
+    "python": "3.13.18",
+    "cpu": "x86_64",
+    "cpus": 4,
+    "torch": "2.11.0+cpu",
+    "transformers": "4.51.3"
+  },
+  "history": [
+    {
+      "step": 100,
+      "epoch": 1,
+      "train_objective": 1.071902840733528,
+      "validation_ce": 1.0413119645208992,
+      "validation_macro_f1": 22.171165996553707,
+      "validation_accuracy": 49.827882960413085
+    },
+    {
+      "step": 200,
+      "epoch": 1,
+      "train_objective": 1.0189293819665908,
+      "validation_ce": 1.0071299394108548,
+      "validation_macro_f1": 28.217364963813136,
+      "validation_accuracy": 50.172117039586915
+    },
+    {
+      "step": 300,
+      "epoch": 1,
+      "train_objective": 0.960973801612854,
+      "validation_ce": 1.0269677903689123,
+      "validation_macro_f1": 34.431145181185855,
+      "validation_accuracy": 52.06540447504303
+    },
+    {
+      "step": 400,
+      "epoch": 2,
+      "train_objective": 0.8722102147340774,
+      "validation_ce": 1.06351627170937,
+      "validation_macro_f1": 38.70361280824058,
+      "validation_accuracy": 54.30292598967298
+    },
+    {
+      "step": 500,
+      "epoch": 2,
+      "train_objective": 0.8430494093894958,
+      "validation_ce": 1.0568331008113394,
+      "validation_macro_f1": 37.34542554056981,
+      "validation_accuracy": 51.80722891566265
+    },
+    {
+      "step": 600,
+      "epoch": 2,
+      "train_objective": 0.8171488326787949,
+      "validation_ce": 1.0805214272103498,
+      "validation_macro_f1": 43.13625417412805,
+      "validation_accuracy": 51.11876075731497
+    },
+    {
+      "step": 700,
+      "epoch": 3,
+      "train_objective": 0.7524403727054596,
+      "validation_ce": 1.0554012322795165,
+      "validation_macro_f1": 42.80410707269382,
+      "validation_accuracy": 51.54905335628227
+    },
+    {
+      "step": 800,
+      "epoch": 3,
+      "train_objective": 0.7371486133337021,
+      "validation_ce": 1.072720219674496,
+      "validation_macro_f1": 42.05952932379733,
+      "validation_accuracy": 48.96729776247849
+    },
+    {
+      "step": 900,
+      "epoch": 3,
+      "train_objective": 0.7525974899530411,
+      "validation_ce": 1.092695276216057,
+      "validation_macro_f1": 40.11388286771879,
+      "validation_accuracy": 49.225473321858864
+    },
+    {
+      "step": 939,
+      "epoch": 3,
+      "train_objective": 0.7580857062951113,
+      "validation_ce": 1.0911329159843326,
+      "validation_macro_f1": 40.70926103805013,
+      "validation_accuracy": 49.225473321858864
+    }
+  ],
+  "size_MB": 17.561,
+  "validation": {
+    "rows": 1162,
+    "accuracy": 51.11876075731497,
+    "macro_f1": 43.13625417412805,
+    "confusion": [
+      [
+        432,
+        60,
+        87
+      ],
+      [
+        146,
+        91,
+        57
+      ],
+      [
+        126,
+        92,
+        71
+      ]
+    ],
+    "predicted_share": [
+      60.58519793459553,
+      20.91222030981067,
+      18.502581755593805
+    ],
+    "no_fit_precision": 61.36363636363637,
+    "no_fit_recall": 74.61139896373057,
+    "no_fit_f1": 67.34216679657054,
+    "potential_fit_precision": 37.4485596707819,
+    "potential_fit_recall": 30.952380952380953,
+    "potential_fit_f1": 33.89199255121043,
+    "good_fit_precision": 33.02325581395349,
+    "good_fit_recall": 24.567474048442904,
+    "good_fit_f1": 28.174603174603174
+  },
+  "test": {
+    "rows": 1759,
+    "accuracy": 46.38999431495168,
+    "macro_f1": 36.36880240921419,
+    "confusion": [
+      [
+        652,
+        72,
+        133
+      ],
+      [
+        231,
+        87,
+        126
+      ],
+      [
+        340,
+        41,
+        77
+      ]
+    ],
+    "predicted_share": [
+      69.5281409891984,
+      11.370096645821489,
+      19.101762364980104
+    ],
+    "no_fit_precision": 53.31152902698283,
+    "no_fit_recall": 76.07934655775964,
+    "no_fit_f1": 62.69230769230768,
+    "potential_fit_precision": 43.5,
+    "potential_fit_recall": 19.594594594594593,
+    "potential_fit_f1": 27.018633540372672,
+    "good_fit_precision": 22.916666666666664,
+    "good_fit_recall": 16.812227074235807,
+    "good_fit_f1": 19.39546599496222
+  },
+  "weights_sha256": "06415645ab0ffe21adfda196473c40592a5f3b4a9baced0a7542cf70e2c6f0bf",
+  "utc": "2026-12-17T15:16:38Z"
+}
