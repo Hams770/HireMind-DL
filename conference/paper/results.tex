@@ -1,0 +1,62 @@
+\begin{table*}[t]\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\caption{Held-out test on the original (job-disjoint) split, 1,759 pairs, seeds 42--44 for every trained model (mean $\pm$ sample SD, \%). Macro-F1 is the main metric. Size is the saved model state; CPU time is the median full pipeline (input building, tokenization and model) on one thread, batch 1 (Table~\ref{tab:cost}); -- = not measured in this setting. Rows below the line are exploratory (Section~\ref{sec:protocol}).}\label{tab:main}
+\begin{tabular}{lrrrrrrr}\toprule
+Model & Accuracy & Macro-F1 & GF recall & GF precision & Params (M) & Size (MB) & CPU (ms)\\\midrule
+\TabMainTop\midrule
+\TabMainBottom\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Baselines and the compressed students}
+Table~\ref{tab:main} puts the trained models next to two baselines. Always predicting No Fit gives the highest accuracy of the 256-token models (\MajAcc\%) but a macro-F1 of only \MajF, which is why we rank by macro-F1. TF-IDF with logistic regression reaches \TfTestF{} macro-F1 on test, more than M0 (\MZeroF), M1 (\MOneF) and M2 (\MTwoF); on validation its \TfValF{} lies between M0 (\MZeroValF) and the students M1 (\MOneValF) and M2 (\MTwoValF). The 256-token transformers therefore do not beat a linear model on word counts; their Good Fit recall is slightly higher (\MZeroGF\% for M0 against 13.76\% for TF-IDF) but their Good Fit precision is much lower.
+
+Distillation lowers mean test macro-F1 by 1.82 points against M0, in every paired seed, so our hypothesis of a gain of at least one point is not supported; the BERT-base teacher reached only 50.46 validation macro-F1, so its soft targets add little. In a temperature ablation on validation, $T=1$ was worse than the selected $T=2$ for seed 42 (44.21 against 46.34 macro-F1) and better for seeds 43 (38.52 against 37.26) and 44 (30.13 against 28.25); we kept $T=2$. Quantization behaves as intended for storage: M2's state is 73.38\% smaller than M1's (17.6 to 4.7~MB) and its macro-F1 is within one point (+0.51). At 256 tokens, however, the INT8 model was slower than M1 in model-only time (6.31 against 5.56~ms in our earlier benchmark on an Intel Xeon CPU).
+
+\subsection{Better input}
+Two input changes raise every metric of the same 4.4M-parameter model: 512 instead of 256 tokens, and the knowledge line. Over seeds 42--44, BERT-Tiny + knowledge reaches \KnThreeFSD{} macro-F1 and \KnThreeGFSD\% Good Fit recall, against \MZeroFSD{} and \MZeroGFSD\% for M0, and the longer input alone already lifts M0 above TF-IDF (\LongThreeFSD{} macro-F1). DeBERTa-v3-small with the knowledge line and evidence selection reaches the highest macro-F1 (\DbThreeFSD).
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\caption{Eight seeds (42--49) on the original split (mean $\pm$ SD, \%). DeBERTa uses its released checkpoints; the BERT-Tiny models were retrained on CPU.}\label{tab:seeds8}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrr}\toprule
+ & Val. & \multicolumn{3}{c}{Test}\\\cmidrule(lr){3-5}
+Model & Macro-F1 & Accuracy & Macro-F1 & GF recall\\\midrule
+\TabSeedsEight\bottomrule
+\end{tabular}}\\[2pt]
+\parbox{\linewidth}{\scriptsize $^{a}$Seeds 42--44 are the original GPU runs; 45--49 were trained on CPU with the same settings.}
+\end{table}
+
+Table~\ref{tab:seeds8} repeats the comparison over eight seeds. BERT-Tiny + knowledge and DeBERTa have similar Good Fit recall (\KnEightGFSD\% against \DbEightGFSD\%); DeBERTa's higher macro-F1 (\DbEightFSD{} against \KnEightFSD) comes mainly from Potential Fit recall (34.7\% against 22.0\%). Both differences are smaller than the seed SD. In an earlier version of this work we compared single checkpoints, BERT-Tiny + knowledge seed 42 (39.08\% Good Fit recall) and DeBERTa seed 46 (36.90\%). Our reruns reproduce both test scores exactly, but both were favourable seeds: the eight-seed means are lower, and one knowledge seed (44) reaches only 12.23\% Good Fit recall. The seed of a 4.4M-parameter model still matters as much as the method.
+
+\subsection{Cost of the full pipeline}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Full-pipeline CPU cost per pair (median ms; one thread, batch 1; 100 validation pairs, 30 warm-up and 200 timed calls, 5 and 60 for DeBERTa).}\label{tab:cost}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrr}\toprule
+Model & MB & Input & Tokens & Model & Total\\\midrule
+\TabCost\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:cost} times the whole path from raw texts to a prediction, measured in one session on a GitHub-hosted Linux runner. Building the knowledge line takes \KnBuildMs{}~ms, so the knowledge pipeline needs \KnFullMs{}~ms per pair against 8.8~ms for M0 at 256 tokens. Quantizing BERT-Tiny + knowledge keeps its quality (\KnQEightFSD{} macro-F1 over eight seeds, Table~\ref{tab:seeds8}), shrinks it to \KnQSize{}~MB, and, unlike M2 at 256 tokens, makes it faster: model time falls from \KnModelMs{} to \KnQModelMs{}~ms and the full pipeline to \KnQFullMs{}~ms. DeBERTa needs \DbFullMs{}~ms, about \SpeedFullQ{} times the quantized pipeline (\SpeedFull{} times the FP32 one; the model alone is \SpeedModel{} times slower). The memory of the running process is \PeakLow--\PeakHigh~GB for every model and is dominated by the Python and PyTorch runtime; in the earlier benchmark of M0--M2 it averaged \PaperMemMiB{}~MiB (\PaperMemGB~GB). Storage savings matter when models are shipped, not for the memory of one service.
+
+\subsection{Unseen candidates: the CV-disjoint split}\label{sec:cv}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\caption{CV-disjoint split: no CV in two partitions (\CvTeRows{} test pairs; seeds 42--44, mean $\pm$ SD, \%). Trained and tested on CPU; DeBERTa was not retrained.}\label{tab:cv}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrr}\toprule
+ & Val. & \multicolumn{3}{c}{Test}\\\cmidrule(lr){3-5}
+Model & Macro-F1 & Accuracy & Macro-F1 & GF recall\\\midrule
+\TabCv\bottomrule
+\end{tabular}}
+\end{table}
+
+\input{cv_text.tex}
+
+\subsection{Name substitution}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2.4pt}
+\caption{Name substitution on the 1,759 test pairs. A line ``Name: \emph{X}'' is added before each CV, for six names (two each associated with White, Black and Arabic applicants, one female and one male each). Changed: pairs whose decision differs between any two names; Pair: mean change between two names; W$-$M: Good Fit share, female minus male names; last three columns: Good Fit share by group (\%).}\label{tab:fair}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}\toprule
+Model & Changed & Pair & W$-$M & White & Black & Arabic\\\midrule
+\TabFair\bottomrule
+\end{tabular}}
+\end{table}
+
+\input{fair_text.tex}

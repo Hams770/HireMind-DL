@@ -1,0 +1,99 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\input{numbers.tex}
+\input{tables.tex}
+\newcommand{\pmsd}{$\pm$}
+
+\begin{document}
+
+\title{Better Input, Not a Bigger Model: Compact CV--Job Fit Classification on a CPU}
+
+\author{\IEEEauthorblockN{Rawan Khojah and Hams Aljohani}
+\IEEEauthorblockA{Effat College of Engineering, Effat University, Jeddah, Saudi Arabia}}
+
+\maketitle
+
+\begin{abstract}
+\input{abstract.tex}
+\end{abstract}
+
+\begin{IEEEkeywords}
+resume screening, job matching, knowledge distillation, quantization, compact transformers, fairness
+\end{IEEEkeywords}
+
+\section{Introduction}
+Recruiters who screen many CVs for one job need a model that suggests which CVs to read first. In a recruitment platform this model should run on an ordinary CPU, so that CV text stays on the platform and a prediction costs milliseconds rather than a call to a large hosted model \cite{gan2024llmagents,lo2025aihiring}. We study a three-class task, \emph{No Fit}, \emph{Potential Fit} and \emph{Good Fit}, for a CV paired with a job description, and ask two questions. (1) Do the standard compression tools, distillation from a larger teacher \cite{hinton2015distilling} and post-training 8-bit quantization \cite{zafrir2019q8bert}, give a useful 4.4M-parameter classifier? (2) If not, does a better \emph{input} help more than a larger encoder?
+
+The second question arose after the first study was finished and its test results had been read; the models that answer it are therefore exploratory, and we report them as such (Section~\ref{sec:protocol}).
+
+\textbf{Contributions.} (i) A paired comparison of supervised, distilled and quantized BERT-Tiny, reported next to an always-No-Fit baseline and TF-IDF with logistic regression, with macro-F1 as the main metric. (ii) A skill-evidence line, computed from the full texts before truncation, that lets the same 4.4M-parameter model reach Good Fit recall close to a 142M-parameter DeBERTa-v3-small at a small fraction of its CPU time, measured for the full pipeline and after quantization. (iii) A re-evaluation on a new split in which no CV appears in two partitions, and a name-substitution check of how often a decision changes when only the candidate's name changes. All code, split files and result files are public \cite{hiremindrepo}.
+
+\section{Related Work}
+\textbf{CV--job matching.} ConFit learns CV and job embeddings with data augmentation and contrastive training \cite{yu2024confit}, and ConFit~v2 adds hypothetical resume embeddings and hard-negative mining \cite{yu2025confitv2}; both rank candidates with dense retrieval. LLM-agent systems extract, score and summarize CVs with large hosted models \cite{gan2024llmagents,lo2025aihiring}. We instead study a three-class classifier small enough for a CPU, and report its cost.
+
+\textbf{Compression.} BERT \cite{devlin2019bert} and its compact pretrained variants such as BERT-Tiny \cite{turc2019wellread} are the usual starting points. Logit distillation \cite{hinton2015distilling}, DistilBERT \cite{sanh2019distilbert} and TinyBERT \cite{jiao2020tinybert} transfer knowledge from a larger teacher; recent work extends distillation to large language models \cite{gu2024minillm,xu2024kdsurvey}. Q8BERT \cite{zafrir2019q8bert} and TernaryBERT \cite{zhang2020ternarybert} lower numeric precision, and activation outliers make transformer quantization harder \cite{bondarenko2021understanding}; a recent survey covers these methods for large models \cite{zhu2024compression}. Most of these results come from general benchmarks; we measure quality and latency on the target CPU for one hiring task. DeBERTaV3 \cite{he2023debertav3} is our larger reference encoder.
+
+\textbf{Bias and risk in hiring.} Identical CVs receive fewer callbacks when they carry names associated with Black applicants \cite{bertrand2004emily}. Similar name effects appear in language-model retrieval of resumes \cite{wilson2024gender} and in LLM hiring decisions \cite{an2024llmhiring,armstrong2024silicon,wang2024jobfair}. The EU AI Act lists AI systems used to filter job applications as high-risk \cite{euaiact2024}. We therefore keep the classifier advisory and measure how often a name alone changes its output. Label errors in test sets can change model rankings \cite{northcutt2021pervasive}, which matters here because our labels are noisy.
+
+\section{Data}\label{sec:data}
+\textbf{Source and licence.} We use the public Hugging Face dataset \texttt{resume-job-description-fit} \cite{dataset2024fit} (revision \texttt{08978e2}, SHA-256 checked). It has 8,000 English CV--job pairs from 643 CVs and 351 jobs. The dataset page has no dataset card, no licence and no description of how the labels were produced, so we cannot state the licence under which it may be reused; we use it for research only and release only row identifiers, labels and metrics, never CV or job text.
+
+\textbf{Cleaning and the original split.} An audit removed 86 rows (conflicting labels for the same pair, one duplicate row, and rows tied to near-duplicate jobs, cosine similarity $\geq0.95$), leaving 7,914 pairs. These were split by job group into 4,993 training, 1,162 validation and 1,759 test pairs, so that no job appears in two partitions. CVs were not grouped: 474 of the 477 test CVs also occur in training. Results on this split therefore measure generalization to new jobs for largely known candidates.
+
+\textbf{CV-disjoint split.} To test unseen candidates we built a second split from the same 7,914 pairs in which each CV group (CVs merged when near-duplicate) appears in one partition only. In this dataset every CV and job are linked into one connected graph, so a split disjoint in both CVs and jobs would have to drop pairs; we therefore make the CVs disjoint and accept that \CvTestJobsSeen{} of the \CvTestJobs{} test jobs also occur in training. A stratified group split (seed 42) gives \CvTrRows{} training, \CvVaRows{} validation and \CvTeRows{} test pairs from \CvTrCVs{}, \CvVaCVs{} and \CvTeCVs{} CVs, with no CV shared between partitions.
+
+\textbf{Label quality.} Two reviewers independently re-labelled 400 training pairs drawn from three strata (150 random, 150 flagged by confident learning, 100 near the decision boundary), and disagreements were adjudicated. Raw agreement was 65.5\% (Cohen's $\kappa=0.365$). The adjudicated label differed from the dataset label in 255 of the 400 pairs (64\%), and in 75 of the 150 random pairs (50\%); 194 of the 198 reviewed Good Fit labels were changed. Only training labels were reviewed. Validation and test labels are the original ones and carry the same noise, so every test score below is measured against noisy labels, and the reviewers' stricter reading of Good Fit may differ from the one the labels encode.
+
+\section{Methods}\label{sec:methods}
+\textbf{Input.} A pair is encoded as \texttt{[CLS] CV [SEP] job [SEP]} and truncated longest-first. The median pair has 1,563 BERT-Tiny tokens and every pair is longer than 256 tokens, so truncation removes most of each text.
+
+\textbf{Compressed students.} All students are BERT-Tiny \cite{turc2019wellread} (2 layers, hidden size 128, 4,386,307 parameters). \emph{M0} is trained with cross-entropy at 256 tokens. \emph{M1} has the same architecture and is trained with $L=0.5L_{\mathrm{CE}}+0.5T^2\,\mathrm{KL}(p_t\Vert p_s)$ with $T=2$ from a BERT-base teacher fine-tuned on the training partition only. \emph{M2} is M1 after post-training quantization on CPU: dynamic INT8 for Linear layers and 8-bit weight-only embeddings with per-row scales, LayerNorm in FP32.
+
+\textbf{Knowledge line and evidence selection.} A rule-based skill matcher reads the \emph{full} CV and job before truncation and writes one line, placed before the job text: ``Skills check: $N$ of $M$ required skills found; found: \ldots; missing: \ldots; experience $X$ years, job asks $Y$.'' It uses a fixed skill vocabulary and no learned parameters. Evidence selection keeps the job sentences that state requirements and the CV sentences that match them, instead of the beginning of each text. Fig.~\ref{fig:pipe} shows the pipeline; \emph{BERT-Tiny + knowledge} uses the knowledge line at 512 tokens, and the \emph{DeBERTa} model uses DeBERTa-v3-small \cite{he2023debertav3} with the knowledge line and evidence selection, trained on the reviewed training labels.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[node distance=2mm,
+  b/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=6mm,text width=7.6cm},
+  r/.style={b,fill=blue!8},
+  a/.style={-{Stealth[length=1.8mm]},thick}]
+\node[b] (in) {Full CV text + full job description};
+\node[r,below=of in] (k) {Skill matcher on full texts $\rightarrow$ knowledge line (rules, no training)};
+\node[b,below=of k] (t) {\texttt{[CLS] CV [SEP] knowledge line + job [SEP]}, 512 WordPiece tokens};
+\node[r,below=of t] (m) {BERT-Tiny, 4.4M parameters (FP32 or INT8 Linear + 8-bit embeddings)};
+\node[b,below=of m] (o) {P(No Fit), P(Potential Fit), P(Good Fit) $\rightarrow$ advice shown to a recruiter};
+\foreach \x/\y in {in/k,k/t,t/m,m/o} \draw[a] (\x)--(\y);
+\end{tikzpicture}
+\caption{BERT-Tiny + knowledge pipeline. The knowledge line summarizes skill evidence that truncation would remove. The DeBERTa reference additionally selects evidence sentences before tokenization.}\label{fig:pipe}
+\end{figure}
+
+\textbf{Training.} All models use AdamW (weight decay 0.01), linear decay with 10\% warm-up, batch 16 and three epochs, with validation every 100 updates; the checkpoint with the highest validation macro-F1 is kept. Learning rates were chosen on validation ($10^{-4}$ for M0, $5\times10^{-5}$ with $T=2$ for M1, $5\times10^{-5}$ for the teacher). Seeds 42--44 are paired across M0, M1 and M2.
+
+\textbf{Metrics.} Because 48.7\% of test pairs are No Fit, a model can raise accuracy by predicting No Fit more often. We therefore use \emph{macro-F1} as the main metric and report Good Fit recall, the error that matters most for screening (a missed suitable candidate may never be read). We report the mean $\pm$ sample SD over seeds; these describe seed variation, not confidence intervals.
+
+\textbf{Protocol and what is exploratory.}\label{sec:protocol} M0, M1 and M2 and their hypotheses were fixed before the test split was opened, and each checkpoint was run once on test. The knowledge line, evidence selection and DeBERTa models were designed \emph{after} those test results were seen, during the authors' Senior Project II, which builds the HireMind platform that uses this classifier. Their settings were chosen on validation, but the same test split was then reused, so their test scores are exploratory and may be optimistic. To compare like with like, every model in Tables~\ref{tab:main} and~\ref{tab:seeds8} is reported over the same seeds. The CV-disjoint split (Section~\ref{sec:cv}) gives a test set that was not used during development.
+
+\section{Results}
+\input{results.tex}
+
+\section{Limitations and Responsible Use}\label{sec:limits}
+\input{limits.tex}
+
+\section{Conclusion}
+\input{conclusion.tex}
+
+\section*{Acknowledgment}
+\input{ack.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
