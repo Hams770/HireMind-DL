@@ -108,10 +108,10 @@ result file by `conference/paper/make_numbers.py`, so their numbers agree.
 |---|---|---|---|---|
 | Always No Fit | 21.61 | 51.06 | 22.54 | 0.00 |
 | TF-IDF + logistic regression | 48.81 | 56.88 | 46.79 | 53.25 |
-| Teacher BERT-base, 256 | ?? | ?? | ?? | ?? |
+| Teacher BERT-base, 256 (seed 42) | 67.65 | 61.64 | 59.49 | 65.50 |
 | M0 BERT-Tiny, 256 | 53.19 ± 2.21 | 54.78 ± 1.55 | 49.79 ± 1.72 | 63.83 ± 12.06 |
-| M1 distilled, 256 | ?? | ?? | ?? | ?? |
-| M2 = M1 INT8, 256 | ?? | ?? | ?? | ?? |
+| M1 distilled, 256 | 43.05 ± 1.00 | 51.65 ± 1.72 | 39.14 ± 2.93 | 35.92 ± 23.15 |
+| M2 = M1 INT8, 256 | 42.99 ± 0.93 | 51.65 ± 2.27 | 39.67 ± 2.27 | 36.25 ± 21.08 |
 | BERT-Tiny + knowledge, 512 | 51.93 ± 0.95 | 55.11 ± 2.27 | 51.23 ± 1.72 | 67.67 ± 14.26 |
 | &nbsp;&nbsp;+ INT8 | 52.23 ± 0.55 | 55.03 ± 1.95 | 51.39 ± 1.50 | 68.67 ± 14.92 |
 
@@ -130,7 +130,7 @@ result file by `conference/paper/make_numbers.py`, so their numbers agree.
 |---|---|---|---|---|---|---|
 | M0 BERT-Tiny, 256 | 13.5 | 6.3 | -0.8 | 19.5 | 19.4 | 16.1 |
 | BERT-Tiny + knowledge, 512 | 9.9 | 4.8 | +0.2 | 28.1 | 28.9 | 29.1 |
-| DeBERTa-v3-small + knowledge + evidence | ?? | ?? | ?? | ?? | ?? | ?? |
+| DeBERTa-v3-small + knowledge + evidence | 3.8 | 1.7 | -0.2 | 28.8 | 28.5 | 28.4 |
 <!-- conference-results:end -->
 
 ## Dataset

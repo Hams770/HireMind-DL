@@ -136,7 +136,7 @@ for label, g in rows8:
 rows_cv = [
     ("Always No Fit", lambda p, k: base("cv", p, k, "majority")),
     ("TF-IDF + logistic regression", lambda p, k: base("cv", p, k, "tfidf_lr")),
-    ("Teacher BERT-base, 256", lambda p, k: stat(group("cv", "teacher"), p, k)),
+    ("Teacher BERT-base, 256 (seed 42)", lambda p, k: stat(group("cv", "teacher"), p, k)),
     ("M0 BERT-Tiny, 256", lambda p, k: stat(group("cv", "M0", 256), p, k)),
     ("M1 distilled, 256", lambda p, k: stat(group("cv", "M1", 256), p, k)),
     ("M2 = M1 INT8, 256", lambda p, k: stat(group("cv", "M1", 256, int8=True), p, k)),

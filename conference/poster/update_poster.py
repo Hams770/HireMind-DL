@@ -44,7 +44,7 @@ runs(70, [["Main result: ", f"TF-IDF ({r1('TfTestF')} macro-F1) beats M0 ({r1('M
           ["Cost: ", "M2 is 73% smaller (4.7 MB) but slower at 256 tokens (6.3 vs 5.6 ms)."]])
 runs(86, [["Test macro-F1 (%), seeds 42–44."]])
 runs(124, [["Advisory, HR decides"], [f"Good Fit recall {float(N['MZeroGF']):.0f}% → {float(N['KnThreeGF']):.0f}%"]])
-runs(143, [["Limitation"], [f"noisy labels; a name changes {N['FairKnowledgeAny']}–{N['FairMZeroAny']}% of decisions"]])
+runs(143, [["Limitation"], [f"noisy labels; a name changes {N['FairDebertaAny']}–{N['FairMZeroAny']}% of decisions"]])
 runs(146, [["CORE TAKEAWAY"], [f"Knowledge line: BERT-Tiny {r1('MZeroF')} → {r1('KnThreeF')} macro-F1, ~{N['SpeedFullQ']}× faster than DeBERTa."]])
 runs(152, [["Unseen candidates"], ["CV-disjoint split: all models score higher; new jobs are the hard part"]])
 runs(155, [["Quantized improved model"], [f"{N['KnQSize']} MB, {N['KnQFullMs']} ms full pipeline, no macro-F1 loss"]])
