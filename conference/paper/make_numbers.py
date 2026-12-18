@@ -142,6 +142,7 @@ rows_cv = [
     ("M2 = M1 INT8, 256", lambda p, k: stat(group("cv", "M1", 256, int8=True), p, k)),
     ("BERT-Tiny + knowledge, 512", lambda p, k: stat(group("cv", "knowledge", 512), p, k)),
     ("\\quad + INT8", lambda p, k: stat(group("cv", "knowledge", 512, int8=True), p, k)),
+    ("DeBERTa-v3-small + kn.\\ + ev., 512", lambda p, k: stat(group("cv", "deberta"), p, k)),
 ]
 lines = []
 for label, fn in rows_cv:
@@ -203,7 +204,7 @@ for tag, g in (("MZero", group("orig", "paper_M0")), ("MOne", group("orig", "pap
                ("DbThree", group("orig", "deberta", None, S3)), ("DbEight", group("orig", "deberta", None, S8)),
                ("MZeroEight", merged_m0_8()), ("LongThree", group("orig", "M0", 512, S3)), ("LongEight", group("orig", "M0", 512, S8)),
                ("CvMZero", group("cv", "M0", 256)), ("CvMOne", group("cv", "M1", 256)), ("CvMTwo", group("cv", "M1", 256, int8=True)),
-               ("CvKn", group("cv", "knowledge", 512)), ("CvKnQ", group("cv", "knowledge", 512, int8=True)), ("CvTeacher", group("cv", "teacher"))):
+               ("CvKn", group("cv", "knowledge", 512)), ("CvDb", group("cv", "deberta")), ("CvKnQ", group("cv", "knowledge", 512, int8=True)), ("CvTeacher", group("cv", "teacher"))):
     for key, short in (("accuracy", "Acc"), ("macro_f1", "F"), ("good_fit_recall", "GF")):
         mac(f"{tag}{short}", f(stat(g, "test", key), False))
         mac(f"{tag}{short}SD", f(stat(g, "test", key)))
