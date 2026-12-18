@@ -40,7 +40,7 @@ Table~\ref{tab:cost} times the whole path from raw texts to a prediction, measur
 
 \subsection{Unseen candidates: the CV-disjoint split}\label{sec:cv}
 \begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
-\caption{CV-disjoint split: no CV in two partitions (\CvTeRows{} test pairs; seeds 42--44, mean $\pm$ SD, \%). Trained and tested on CPU; DeBERTa was not retrained.}\label{tab:cv}
+\caption{CV-disjoint split: no CV in two partitions (\CvTeRows{} test pairs; seeds 42--44, mean $\pm$ SD, \%). All models retrained and tested on CPU; teacher: one seed.}\label{tab:cv}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrr}\toprule
  & Val. & \multicolumn{3}{c}{Test}\\\cmidrule(lr){3-5}
 Model & Macro-F1 & Accuracy & Macro-F1 & GF recall\\\midrule

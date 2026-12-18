@@ -114,6 +114,7 @@ result file by `conference/paper/make_numbers.py`, so their numbers agree.
 | M2 = M1 INT8, 256 | 42.99 ± 0.93 | 51.65 ± 2.27 | 39.67 ± 2.27 | 36.25 ± 21.08 |
 | BERT-Tiny + knowledge, 512 | 51.93 ± 0.95 | 55.11 ± 2.27 | 51.23 ± 1.72 | 67.67 ± 14.26 |
 | &nbsp;&nbsp;+ INT8 | 52.23 ± 0.55 | 55.03 ± 1.95 | 51.39 ± 1.50 | 68.67 ± 14.92 |
+| DeBERTa-v3-small + knowledge + evidence, 512 | 63.35 ± 0.71 | 60.53 ± 0.80 | 58.35 ± 1.29 | 70.08 ± 3.39 |
 
 **Full-pipeline CPU cost (1 thread, batch 1, median ms).**
 
