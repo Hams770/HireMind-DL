@@ -1,0 +1,45 @@
+{
+  "rows": {
+    "train": 4859,
+    "validation": 1457,
+    "test": 1598
+  },
+  "cvs": {
+    "train": 410,
+    "validation": 110,
+    "test": 123
+  },
+  "jobs": {
+    "train": 343,
+    "validation": 306,
+    "test": 323
+  },
+  "class_counts": {
+    "train": {
+      "No Fit": 2454,
+      "Potential Fit": 1200,
+      "Good Fit": 1205
+    },
+    "validation": {
+      "No Fit": 699,
+      "Potential Fit": 387,
+      "Good Fit": 371
+    },
+    "test": {
+      "No Fit": 816,
+      "Potential Fit": 382,
+      "Good Fit": 400
+    }
+  },
+  "checks": {
+    "cv_group_overlap": 0,
+    "cv_overlap_train_test": 0,
+    "cv_overlap_train_validation": 0,
+    "job_overlap_train_test": 317,
+    "test_jobs": 323,
+    "pair_overlap": 0,
+    "near_duplicate_cv_pairs": 23
+  },
+  "sha256": "1c87a01f30a548814f248d869d779935c0d367b41b52567059a18e921994d7da",
+  "rule": "Same 7,914 cleaned pairs as the paper's split (splits/splits.csv), so only the partitioning changes.\nCVs whose TF-IDF cosine similarity is >= 0.95 form one group (the paper's near-duplicate rule, applied to CVs).\nTest = one fold of StratifiedGroupKFold(5) over all pairs (groups = CV group, strata = label, seed 42);\nvalidation = one fold of StratifiedGroupKFold(5) over the rest. In this dataset every CV and every job belong\nto one connected graph, so CVs and jobs cannot both be disjoint without discarding pairs: jobs may recur here."
+}

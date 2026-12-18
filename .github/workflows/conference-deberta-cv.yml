@@ -1,0 +1,107 @@
+name: conference-deberta-cv
+# Item 12 for the platform model: DeBERTa-v3-small retrained on the CV-disjoint split on CPU.
+# One seed takes longer than a 6-hour job, so each job saves its state and the next continues it.
+on:
+  push:
+    branches: [conference-deberta-cv]
+    paths: ["conference/deberta_cv_train.py", ".github/workflows/conference-deberta-cv.yml"]
+jobs:
+  stage1:
+    name: DeBERTa CV split seed ${{ matrix.seed }} (job 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: { seed: [42, 43, 44] }
+    env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+
+      - run: python conference/deberta_cv_train.py --seed ${{ matrix.seed }} --budget-h 4.9
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('conference/out/CONTINUE') != ''
+        with: { name: "state-${{ matrix.seed }}-1", path: "conference/out/resume.pt", retention-days: 2, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('conference/out/deberta_cv_*.json') != ''
+        with: { name: "run-deberta-cv-${{ matrix.seed }}", path: "conference/out/deberta_cv_*.json" }
+  stage2:
+    name: DeBERTa CV split seed ${{ matrix.seed }} (job 2)
+    needs: stage1
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: { seed: [42, 43, 44] }
+    env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+      - uses: actions/download-artifact@v4
+        id: state
+        continue-on-error: true
+        with: { name: "state-${{ matrix.seed }}-1", path: conference/out }
+
+      - run: rm -f conference/out/CONTINUE
+        if: steps.state.outcome == 'success'
+      - run: python conference/deberta_cv_train.py --seed ${{ matrix.seed }} --budget-h 4.9 --resume conference/out/resume.pt
+        if: steps.state.outcome == 'success'
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('conference/out/CONTINUE') != ''
+        with: { name: "state-${{ matrix.seed }}-2", path: "conference/out/resume.pt", retention-days: 2, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('conference/out/deberta_cv_*.json') != ''
+        with: { name: "run-deberta-cv-${{ matrix.seed }}", path: "conference/out/deberta_cv_*.json" }
+  stage3:
+    name: DeBERTa CV split seed ${{ matrix.seed }} (job 3)
+    needs: stage2
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: { seed: [42, 43, 44] }
+    env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+      - uses: actions/download-artifact@v4
+        id: state
+        continue-on-error: true
+        with: { name: "state-${{ matrix.seed }}-2", path: conference/out }
+
+      - run: rm -f conference/out/CONTINUE
+        if: steps.state.outcome == 'success'
+      - run: python conference/deberta_cv_train.py --seed ${{ matrix.seed }} --budget-h 4.9 --resume conference/out/resume.pt
+        if: steps.state.outcome == 'success'
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('conference/out/CONTINUE') != ''
+        with: { name: "state-${{ matrix.seed }}-3", path: "conference/out/resume.pt", retention-days: 2, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('conference/out/deberta_cv_*.json') != ''
+        with: { name: "run-deberta-cv-${{ matrix.seed }}", path: "conference/out/deberta_cv_*.json" }
+  publish:
+    needs: [stage1, stage2, stage3]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "run-deberta-cv-*", path: /tmp/runs, merge-multiple: true }
+      - run: |
+          ls /tmp/runs
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout -q --orphan conference-results-deberta-cv && git rm -rqf . && git clean -fdq
+          mkdir -p conference/results/runs && cp /tmp/runs/*.json conference/results/runs/
+          git add conference/results && git commit -qm "DeBERTa on the CV-disjoint split" && git push -qf origin conference-results-deberta-cv
