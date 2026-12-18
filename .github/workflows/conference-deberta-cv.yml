@@ -1,9 +1,9 @@
-name: conference-deberta-cv
+name: conference-deberta-cv-backup
 # Item 12 for the platform model: DeBERTa-v3-small retrained on the CV-disjoint split on CPU.
 # One seed takes longer than a 6-hour job, so each job saves its state and the next continues it.
 on:
   push:
-    branches: [conference-deberta-cv]
+    branches: [conference-deberta-cv-backup]
     paths: ["conference/deberta_cv_train.py", ".github/workflows/conference-deberta-cv.yml"]
 jobs:
   stage1:
@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      matrix: { seed: [42, 43, 44] }
+      matrix: { seed: [43, 44] }
     env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      matrix: { seed: [42, 43, 44] }
+      matrix: { seed: [43, 44] }
     env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
     steps:
       - uses: actions/checkout@v4
@@ -67,7 +67,7 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      matrix: { seed: [42, 43, 44] }
+      matrix: { seed: [43, 44] }
     env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
     steps:
       - uses: actions/checkout@v4
@@ -102,6 +102,6 @@ jobs:
       - run: |
           ls /tmp/runs
           git config user.name "github-actions" && git config user.email "actions@github.com"
-          git checkout -q --orphan conference-results-deberta-cv && git rm -rqf . && git clean -fdq
+          git checkout -q --orphan conference-results-deberta-cv-backup && git rm -rqf . && git clean -fdq
           mkdir -p conference/results/runs && cp /tmp/runs/*.json conference/results/runs/
-          git add conference/results && git commit -qm "DeBERTa on the CV-disjoint split" && git push -qf origin conference-results-deberta-cv
+          git add conference/results && git commit -qm "DeBERTa on the CV-disjoint split" && git push -qf origin conference-results-deberta-cv-backup
