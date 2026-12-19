@@ -27,3 +27,8 @@ outputs/
 assignment_3/reproduced/
 data/cache_L*/
 runs_L*/
+conference/out/
+conference/paper/*.aux
+conference/paper/*.log
+conference/paper/*.blg
+conference/paper/*.out

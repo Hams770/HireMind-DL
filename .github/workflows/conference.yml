@@ -1,0 +1,218 @@
+name: conference-runs
+
+# IntelliSecAI 2027 revision: every run the instructor asked for that fits a CPU runner.
+# Results are committed to the branch conference-results (conference/results/RESULTS.md).
+on:
+  push:
+    branches: [conference-runs]
+    paths: ["conference/*.py", ".github/workflows/conference.yml"]
+  workflow_dispatch:
+
+env:
+  PYTHONUNBUFFERED: "1"
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+
+jobs:
+  cvsplit:
+    name: Build the CV-disjoint split (item 12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+      - run: python conference/build_cv_split.py
+      - uses: actions/upload-artifact@v4
+        with: { name: cvsplit, path: "conference/splits_cv*" }
+
+  baselines:
+    name: Majority and TF-IDF baselines, both splits (items 1, 9, 13)
+    needs: cvsplit
+    runs-on: ubuntu-latest
+    env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+      - uses: actions/download-artifact@v4
+        with: { name: cvsplit, path: conference }
+      - run: python conference/baselines.py --split orig && python conference/baselines.py --split cv
+      - uses: actions/upload-artifact@v4
+        with: { name: run-baselines, path: conference/out/*.json }
+
+  students:
+    name: ${{ matrix.split }} ${{ matrix.kind }} L${{ matrix.len }} seed ${{ matrix.seed }}
+    needs: cvsplit
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # item 3: matched seeds on the paper's split (M0 256 seeds 42-44 are the paper's own runs)
+          - { split: orig, kind: M0, len: 256, seed: 45 }
+          - { split: orig, kind: M0, len: 256, seed: 46 }
+          - { split: orig, kind: M0, len: 256, seed: 47 }
+          - { split: orig, kind: M0, len: 256, seed: 48 }
+          - { split: orig, kind: M0, len: 256, seed: 49 }
+          - { split: orig, kind: M0, len: 512, seed: 42 }
+          - { split: orig, kind: M0, len: 512, seed: 43 }
+          - { split: orig, kind: M0, len: 512, seed: 44 }
+          - { split: orig, kind: M0, len: 512, seed: 45 }
+          - { split: orig, kind: M0, len: 512, seed: 46 }
+          - { split: orig, kind: M0, len: 512, seed: 47 }
+          - { split: orig, kind: M0, len: 512, seed: 48 }
+          - { split: orig, kind: M0, len: 512, seed: 49 }
+          - { split: orig, kind: knowledge, len: 512, seed: 42 }
+          - { split: orig, kind: knowledge, len: 512, seed: 43 }
+          - { split: orig, kind: knowledge, len: 512, seed: 44 }
+          - { split: orig, kind: knowledge, len: 512, seed: 45 }
+          - { split: orig, kind: knowledge, len: 512, seed: 46 }
+          - { split: orig, kind: knowledge, len: 512, seed: 47 }
+          - { split: orig, kind: knowledge, len: 512, seed: 48 }
+          - { split: orig, kind: knowledge, len: 512, seed: 49 }
+          # item 12: the main models again on the CV-disjoint split
+          - { split: cv, kind: M0, len: 256, seed: 42 }
+          - { split: cv, kind: M0, len: 256, seed: 43 }
+          - { split: cv, kind: M0, len: 256, seed: 44 }
+          - { split: cv, kind: knowledge, len: 512, seed: 42 }
+          - { split: cv, kind: knowledge, len: 512, seed: 43 }
+          - { split: cv, kind: knowledge, len: 512, seed: 44 }
+    env: { CONF_OUT: "${{ github.workspace }}/conference/out", HIREMIND_MAX_LEN: "${{ matrix.len }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+      - uses: actions/download-artifact@v4
+        with: { name: cvsplit, path: conference }
+      - run: python conference/train_eval.py --split ${{ matrix.split }} --kind ${{ matrix.kind }} --seed ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "run-${{ matrix.split }}-${{ matrix.kind }}-${{ matrix.len }}-${{ matrix.seed }}", path: conference/out/*.json }
+
+  teacher:
+    name: cv teacher BERT-base (for M1)
+    needs: cvsplit
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+      - uses: actions/download-artifact@v4
+        with: { name: cvsplit, path: conference }
+      - run: python conference/train_eval.py --split cv --kind teacher --seed 42
+      - uses: actions/upload-artifact@v4
+        with: { name: run-cv-teacher, path: conference/out/*.json }
+      - uses: actions/upload-artifact@v4
+        with: { name: teacher-logits, path: conference/out/teacher_cv_train_logits.pt }
+
+  distilled:
+    name: cv M1 + M2 seed ${{ matrix.seed }}
+    needs: teacher
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: { seed: [42, 43, 44] }
+    env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+      - uses: actions/download-artifact@v4
+        with: { name: cvsplit, path: conference }
+      - uses: actions/download-artifact@v4
+        with: { name: teacher-logits, path: /tmp/teacher }
+      - run: python conference/train_eval.py --split cv --kind M1 --seed ${{ matrix.seed }} --teacher-logits /tmp/teacher/teacher_cv_train_logits.pt
+      - uses: actions/upload-artifact@v4
+        with: { name: "run-cv-M1-${{ matrix.seed }}", path: conference/out/*.json }
+
+  deberta:
+    name: DeBERTa seed ${{ matrix.seed }} on test (item 3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: { seed: [42, 43, 44, 45, 46, 47, 48, 49] }
+    env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+      - run: python conference/deberta_test.py --seed ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "run-deberta-${{ matrix.seed }}", path: conference/out/*.json }
+
+  cost:
+    name: Full pipeline cost and quantized knowledge model (item 14)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+      - run: |
+          lscpu | grep -E "Model name|^CPU\(s\)" || true
+          for m in m0_fp32 knowledge_fp32 knowledge_int8 deberta_fp32; do python conference/pipeline_cost.py --model $m; done
+      - uses: actions/upload-artifact@v4
+        with: { name: run-cost, path: conference/out/*.json }
+
+  fairness:
+    name: Name substitution check ${{ matrix.model }} (item 15)
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: { model: [m0, knowledge, deberta] }
+    env: { CONF_OUT: "${{ github.workspace }}/conference/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt "sentencepiece>=0.2.1" "protobuf>=4.25"
+      - run: git clone -q --depth 1 https://github.com/Hams770/Senior-2.git ../Senior-2
+      - run: python conference/fairness.py --model ${{ matrix.model }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "run-fairness-${{ matrix.model }}", path: conference/out/*.json }
+
+  summary:
+    name: Summarise and publish to branch conference-results
+    needs: [cvsplit, baselines, students, teacher, distilled, deberta, cost, fairness]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/runs, pattern: "run-*" }
+      - uses: actions/download-artifact@v4
+        with: { name: cvsplit, path: conference }
+      - run: python conference/summary.py /tmp/runs
+      - name: Publish
+        run: |
+          mkdir -p /tmp/pub/runs && find /tmp/runs -name "*.json" -exec cp {} /tmp/pub/runs/ \;
+          cp conference/results/* /tmp/pub/ && cp conference/splits_cv* /tmp/pub/
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout -q --orphan conference-results && git rm -rqf . && git clean -fdq
+          mkdir -p conference/results && cp -r /tmp/pub/* conference/results/
+          echo "Run ${{ github.run_id }} of commit ${{ github.sha }}" > conference/results/SOURCE.txt
+          git add conference/results && git commit -qm "Conference results, run ${{ github.run_id }}" && git push -qf origin conference-results
